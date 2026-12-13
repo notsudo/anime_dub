@@ -3,7 +3,8 @@
 Project note and Build Brief: `~/Documents/Brain/Notes/anime_dub.md`. Read it before planning a feature.
 
 - `src/voice.js`: voice blending and pitch, shared by the samples script and the extension.
-- `src/panel.js` (the page: playback, speed) asks `src/worker.js` (Kokoro) for one part at a time. `src/split.js` makes the parts.
+- `src/player.js` runs in a hidden offscreen page (`player.html`): playback, speed and state. It asks `src/worker.js` (Kokoro) for one part at a time. `src/split.js` makes the parts.
+- `src/panel.js` is only a remote control, used by both the popup and the side pane (`panel.html`). Its commands go through `public/background.js`, which opens the player when needed.
 - `src/delivery.js` picks speed and pause per part. The portrait is inline SVG in `panel.html`, driven by `data-state` on `body`. She is always an adult.
 - `npm run build` writes `dist/`, which is what Chrome loads. `npm test` runs the splitter tests.
 - The voice is an original mix of Kokoro's stock voices: adult woman, normal tone. Never clone or imitate a real person.

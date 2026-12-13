@@ -1,6 +1,6 @@
 # anime_dub
 
-A Chrome extension that reads text aloud in a warm, lively anime-style voice. Highlight text on a page, right-click and choose **Read with anime_dub**, or paste text in the side panel and press Play. You can change the speed while she's talking. Free, and it runs on your own computer.
+A Chrome extension that reads text aloud in a warm, lively anime-style voice. Highlight text on a page, right-click and choose **Read with anime_dub**, or click the toolbar icon, paste text and press Play. She keeps reading after the popup closes, and you can change the speed while she's talking. If you'd rather keep the controls open, right-click the icon and choose **Open side panel**. Free, and it runs on your own computer.
 
 ## Install
 
@@ -17,7 +17,7 @@ npm run build
 
 After a new build, click the reload arrow on anime_dub in `chrome://extensions`, or the right-click menu may be missing.
 
-Opening the panel for the first time downloads the voice model from Hugging Face, once: about 330 MB, or about 90 MB on computers without WebGPU. After that it works offline. Your text never leaves your computer.
+The first time you open it or have it read something, it downloads the voice model from Hugging Face, once: about 330 MB, or about 90 MB on computers without WebGPU. After that it works offline. Your text never leaves your computer.
 
 ## Develop
 

@@ -36,6 +36,10 @@ textarea {
 textarea::placeholder { color: var(--soft); }
 textarea:read-only { color: var(--soft); }
 
+/* Chrome sizes the popup to its content, up to 600px tall. */
+.popup { width: 360px; min-height: 0; height: 590px; padding: 12px 16px; }
+.popup textarea { min-height: 100px; }
+
 .buttons { display: flex; gap: 8px; }
 
 button {
