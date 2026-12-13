@@ -7,7 +7,7 @@ import { blend, setVoice } from '../src/voice.js';
 const TEXT = [
   "Hey, you're back. Get comfortable, and I'll read to you for a while.",
   'The rain had been falling since noon, tapping softly against the window of the little bookshop.',
-  'She turned the page, smiled, and whispered the next line to herself.',
+  'She turned the page, smiled, and read the next line out loud.',
   "Don't rush. We have all evening, and there are so many stories left.",
 ];
 
@@ -15,13 +15,14 @@ const load = async (name) => {
   const file = await readFile(new URL(`../node_modules/kokoro-js/voices/${name}.bin`, import.meta.url));
   return new Float32Array(new Uint8Array(file).buffer);
 };
-const [nicole, heart, bella] = await Promise.all(['af_nicole', 'af_heart', 'af_bella'].map(load));
+const [heart, bella, alpha] = await Promise.all(['af_heart', 'af_bella', 'jf_alpha'].map(load));
 
+// Normal speaking tone: af_nicole is left out because it is a whisper voice.
 const SAMPLES = {
-  '1-nicole-plain': [nicole, 0],
-  '2-nicole-brighter': [nicole, 1.5],
-  '3-nicole-heart': [blend([[nicole, 0.65], [heart, 0.35]]), 1.5],
-  '4-nicole-bella': [blend([[nicole, 0.65], [bella, 0.35]]), 1.5],
+  '5-heart-bright': [heart, 2.5],
+  '6-bella-bright': [bella, 2.5],
+  '7-heart-bella': [blend([[heart, 0.5], [bella, 0.5]]), 3.5],
+  '8-heart-japanese': [blend([[heart, 0.6], [alpha, 0.4]]), 2.5],
 };
 
 await mkdir('samples', { recursive: true });
