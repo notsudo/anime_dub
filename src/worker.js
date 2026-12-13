@@ -16,12 +16,15 @@ const loadTable = async (url) => new Float32Array(await (await fetch(here(url)))
 async function load() {
   const [heart, kore, gpu] = await Promise.all([loadTable(heartUrl), loadTable(koreUrl), navigator.gpu?.requestAdapter()]);
   const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
+    // Not fp16: it's half the download, but on WebGPU it comes out garbled or silent.
     ...(gpu ? { device: 'webgpu', dtype: 'fp32' } : { device: 'wasm', dtype: 'q8' }),
     progress_callback: ({ status, file, loaded, total }) => {
       if (status === 'progress' && file.endsWith('.onnx')) postMessage({ type: 'progress', loaded, total });
     },
   });
   setVoice(tts, blend([[heart, 1 - KORE], [kore, KORE]]), SEMITONES);
+  await tts.generate('Hi.'); // the first run is slow, so get it over with before Play
+  postMessage({ type: 'ready' });
   return tts;
 }
 
@@ -51,3 +54,10 @@ onmessage = ({ data }) => {
   currentRun = data.run;
   if (data.text) queue = queue.then(() => speak(data));
 };
+
+// Start loading as soon as the panel opens. If it fails, the next Play tries again.
+model = load();
+model.catch((error) => {
+  model = undefined;
+  postMessage({ type: 'error', run: currentRun, message: String(error?.message ?? error) });
+});

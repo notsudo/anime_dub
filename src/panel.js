@@ -118,8 +118,13 @@ worker.onerror = (event) => fail(event.message);
 worker.onmessage = ({ data }) => {
   if (data.type === 'progress') {
     const percent = Math.round((100 * data.loaded) / data.total);
-    pending = `Loading the voice: ${percent}%. Warming up.`;
-    if (state === 'playing') show(state, pending);
+    pending = `Loading the voice: ${percent}% of ${Math.round(data.total / 1e6)} MB. You only download it once.`;
+    if (state !== 'paused') show(state, pending);
+    return;
+  }
+  if (data.type === 'ready') {
+    pending = PREPARING;
+    if (state !== 'paused') show(state, state === 'idle' ? 'Ready when you are. Your text stays on this computer.' : pending);
     return;
   }
   if (data.run !== run) return;
