@@ -1,3 +1,4 @@
+import { delivery } from './delivery.js';
 import { env } from '@huggingface/transformers';
 import { KokoroTTS } from 'kokoro-js';
 import ortModule from '../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url';
@@ -34,11 +35,9 @@ async function speak({ run, index, text }) {
     model ??= load();
     const tts = await model;
     if (run !== currentRun) return;
-    // Playful delivery: a bit faster when excited.
-    const audio = await tts.generate(text, { speed: text.includes('!') ? 1.08 : 1 });
-    // A small beat after a question or a trailing "...", so the next line lands.
-    const beat = /(\?|…|\.\.\.)["'”’)]*$/.test(text) ? 0.35 : 0.1;
-    const padded = new Float32Array(audio.audio.length + Math.round(audio.sampling_rate * beat));
+    const { speed, pause } = delivery(text);
+    const audio = await tts.generate(text, { speed });
+    const padded = new Float32Array(audio.audio.length + Math.round(audio.sampling_rate * pause));
     padded.set(audio.audio);
     audio.audio = padded;
     postMessage({ type: 'audio', run, index, blob: audio.toBlob() });

@@ -22,8 +22,6 @@ body {
   padding: 20px 16px;
 }
 
-h1 { margin: 0 0 4px; color: var(--accent); font-size: 20px; line-height: 1.2; }
-
 textarea {
   flex: 1;
   min-height: 160px;
@@ -52,7 +50,7 @@ button {
   cursor: pointer;
 }
 button:hover:enabled { border-color: var(--accent); }
-button:disabled { opacity: 0.5; cursor: default; }
+button:disabled { background: var(--ground); color: var(--soft); cursor: default; }
 .main { flex: 1; border-color: var(--accent); background: var(--accent); color: var(--ground); }
 .main:hover:enabled { filter: brightness(1.08); }
 
@@ -63,3 +61,57 @@ button:disabled { opacity: 0.5; cursor: default; }
 .speed input { grid-column: 1 / -1; width: 100%; height: 24px; margin: 0; accent-color: var(--accent); }
 
 #status { min-height: 3em; margin: 0; color: var(--soft); }
+
+.room {
+  display: grid;
+  justify-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #203443;
+}
+
+.portrait { display: block; width: min(100%, 240px); height: 184px; }
+.room h1 {
+  width: 100%;
+  margin: 0;
+  padding: 5px 12px;
+  background: #192935;
+  color: var(--accent);
+  font-size: 20px;
+  line-height: 1.2;
+}
+.eyes-closed, .mouth-speaking { opacity: 0; }
+.portrait-head { transform-origin: 120px 130px; }
+
+[data-state="idle"] .eyes-open { animation: blink 6s infinite; }
+[data-state="idle"] .eyes-closed { animation: closed-blink 6s infinite; }
+[data-state="paused"] .eyes-open, [data-state="playing"] .mouth-rest { opacity: 0; }
+[data-state="paused"] .eyes-closed, [data-state="playing"] .mouth-speaking { opacity: 1; }
+[data-state="playing"] .portrait-head { animation: sway 2s ease-in-out infinite alternate; }
+[data-state="playing"] .mouth-speaking {
+  animation: speak .34s ease-in-out infinite alternate;
+  transform-origin: 120px 114px;
+}
+
+@keyframes blink {
+  0%, 94%, 98%, 100% { opacity: 1; }
+  96% { opacity: 0; }
+}
+@keyframes closed-blink {
+  0%, 94%, 98%, 100% { opacity: 0; }
+  96% { opacity: 1; }
+}
+@keyframes sway {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.2deg); }
+}
+@keyframes speak {
+  from { transform: scaleY(.18); }
+  to { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait * { animation: none !important; }
+}
