@@ -2,6 +2,9 @@ import { RawAudio, Tensor } from '@huggingface/transformers';
 
 const STYLE_DIM = 256;
 const SAMPLE_RATE = 24000;
+const MAX_TOKENS = 512;
+
+export class TooLong extends Error {}
 
 // Her voice: mostly af_kore (the liveliest adult voice) with af_heart (the cleanest one).
 export const KORE = 0.6;
@@ -18,6 +21,8 @@ export function blend(parts) {
 export function setVoice(tts, table, semitones = 0) {
   const ratio = 2 ** (semitones / 12);
   tts.generate_from_ids = async (input_ids, { speed = 1 } = {}) => {
+    // kokoro-js silently cuts longer text down to this, which would skip words.
+    if (input_ids.dims.at(-1) >= MAX_TOKENS) throw new TooLong();
     const tokens = Math.min(Math.max(input_ids.dims.at(-1) - 2, 0), 509);
     const style = table.slice(tokens * STYLE_DIM, (tokens + 1) * STYLE_DIM);
     const { waveform } = await tts.model({

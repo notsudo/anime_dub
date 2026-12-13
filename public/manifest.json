@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "anime_dub",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Reads text aloud in a warm, lively anime-style voice. Free, and it runs on your own computer.",
   "minimum_chrome_version": "116",
-  "permissions": ["sidePanel", "contextMenus", "offscreen"],
+  "permissions": ["sidePanel", "contextMenus", "offscreen", "storage"],
   "action": { "default_title": "anime_dub", "default_popup": "panel.html?popup" },
   "side_panel": { "default_path": "panel.html" },
   "background": { "service_worker": "background.js" },

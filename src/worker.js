@@ -1,11 +1,12 @@
 import { delivery } from './delivery.js';
-import { env } from '@huggingface/transformers';
+import { env, RawAudio } from '@huggingface/transformers';
 import { KokoroTTS } from 'kokoro-js';
 import ortModule from '../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url';
 import ortWasm from '../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url';
 import heartUrl from '../node_modules/kokoro-js/voices/af_heart.bin?url';
 import koreUrl from '../node_modules/kokoro-js/voices/af_kore.bin?url';
-import { blend, KORE, SEMITONES, setVoice } from './voice.js';
+import { halve } from './split.js';
+import { blend, KORE, SEMITONES, setVoice, TooLong } from './voice.js';
 
 // Use the bundled runtime. The default is a CDN, which the Chrome Web Store doesn't allow.
 const here = (path) => new URL(path, self.location.href).href;
@@ -32,6 +33,18 @@ let model;
 let currentRun = 0;
 let queue = Promise.resolve();
 
+async function generate(tts, text, speed) {
+  try {
+    const { audio, sampling_rate } = await tts.generate(text, { speed });
+    return { clips: [audio], sampling_rate };
+  } catch (error) {
+    const halves = halve(text);
+    if (!(error instanceof TooLong) || halves.length < 2) throw error;
+    const [a, b] = [await generate(tts, halves[0], speed), await generate(tts, halves[1], speed)];
+    return { clips: [...a.clips, ...b.clips], sampling_rate: a.sampling_rate };
+  }
+}
+
 async function speak({ run, index, text }) {
   if (run !== currentRun) return;
   try {
@@ -39,11 +52,15 @@ async function speak({ run, index, text }) {
     const tts = await model;
     if (run !== currentRun) return;
     const { speed, pause } = delivery(text);
-    const audio = await tts.generate(text, { speed });
-    const padded = new Float32Array(audio.audio.length + Math.round(audio.sampling_rate * pause));
-    padded.set(audio.audio);
-    audio.audio = padded;
-    postMessage({ type: 'audio', run, index, blob: audio.toBlob() });
+    const { clips, sampling_rate } = await generate(tts, text, speed);
+    const length = clips.reduce((sum, clip) => sum + clip.length, 0);
+    const padded = new Float32Array(length + Math.round(sampling_rate * pause));
+    let end = 0;
+    for (const clip of clips) {
+      padded.set(clip, end);
+      end += clip.length;
+    }
+    postMessage({ type: 'audio', run, index, blob: new RawAudio(padded, sampling_rate).toBlob() });
   } catch (error) {
     model = undefined; // let the next Play try again
     postMessage({ type: 'error', run, message: String(error?.message ?? error) });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { split } from './split.js';
+import { halve, split } from './split.js';
 
 const squash = (s) => s.replace(/\s+/g, '');
 
@@ -23,4 +23,16 @@ test('keeps chunks short enough, even with no punctuation or spaces', () => {
 
 test('returns nothing for empty or symbol-only text', () => {
   assert.deepEqual(split(' \n\n *** \n'), []);
+});
+
+test('never cuts a character in half', () => {
+  const text = 'a'.repeat(299) + '𐐀b';
+  assert.ok(split(text).every((c) => c.isWellFormed()));
+  assert.ok(halve('a𐐀b𐐀').every((c) => c.isWellFormed()));
+  assert.ok(halve('𐐀𐐀').every((c) => c.isWellFormed()));
+});
+
+test('halves at a space and keeps everything', () => {
+  assert.deepEqual(halve('999 999 999 Done.'), ['999 999', '999 Done.']);
+  assert.deepEqual(halve('abcd'), ['ab', 'cd']);
 });

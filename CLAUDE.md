@@ -9,4 +9,4 @@ Project note and Build Brief: `~/Documents/Brain/Notes/anime_dub.md`. Read it be
 - `npm run build` writes `dist/`, which is what Chrome loads. `npm test` runs the splitter tests.
 - The voice is an original mix of Kokoro's stock voices: adult woman, normal tone. Never clone or imitate a real person.
 - `npm run samples`: renders the voice options to `samples/` (not committed).
-- Extension code must all be bundled. Only model weights may be downloaded at runtime (Chrome Web Store rule).
+- Extension code must all be bundled. Only the model's data files (weights and JSON config) may be downloaded at runtime, never code (Chrome Web Store rule).

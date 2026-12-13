@@ -3,20 +3,28 @@ const $ = (id) => document.getElementById(id);
 const [text, toggle, stop, speed, speedValue, status] = ['text', 'toggle', 'stop', 'speed', 'speed-value', 'status'].map($);
 const send = (type, data) => chrome.runtime.sendMessage({ to: 'background', type, ...data }).catch(console.error);
 
-let first = true;
+// What was typed here, kept apart from what she's reading. It's in memory only, and gone when Chrome closes.
+let { draft } = await chrome.storage.session.get('draft');
+chrome.storage.session.onChanged.addListener((changes) => {
+  if (changes.draft) draft = changes.draft.newValue;
+});
+
+let state; // unknown until the player answers
 
 chrome.runtime.onMessage.addListener((update) => {
   if (update.to !== 'view') return;
-  const { state, audible, message } = update;
+  const { audible, message } = update;
+  const before = state;
+  state = update.state;
   document.body.dataset.state = state === 'playing' && !audible ? 'idle' : state;
   toggle.textContent = { idle: 'Play', playing: 'Pause', paused: 'Resume' }[state];
   stop.disabled = state === 'idle';
   text.readOnly = state !== 'idle';
   if (status.textContent !== message) status.textContent = message;
   // Leave the box and the slider alone while they're being used here.
-  if ((first && !text.value) || state !== 'idle') text.value = update.text;
-  if (first || document.activeElement !== speed) showSpeed(update.speed);
-  first = false;
+  if (state !== 'idle') text.value = update.text;
+  else if (before !== 'idle') text.value = draft ?? update.text;
+  if (!before || document.activeElement !== speed) showSpeed(update.speed);
 });
 
 function showSpeed(value) {
@@ -24,8 +32,11 @@ function showSpeed(value) {
   speedValue.textContent = `${speed.valueAsNumber}x`;
 }
 
-text.oninput = () => send('draft', { text: text.value });
-toggle.onclick = () => send('toggle', { text: text.value });
+text.oninput = () => {
+  draft = text.value;
+  chrome.storage.session.set({ draft }).catch(console.error);
+};
+toggle.onclick = () => send({ playing: 'pause', paused: 'resume' }[state] ?? 'play', { text: text.value });
 stop.onclick = () => send('stop');
 speed.oninput = () => {
   showSpeed(speed.value);

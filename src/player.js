@@ -96,21 +96,23 @@ setSpeed(Number(localStorage.speed ?? 1));
 
 const commands = {
   hello: publish,
-  draft: ({ text }) => {
-    if (state === 'idle') source = text;
-  },
   read: ({ text }) => {
     if (state !== 'idle') reset();
     play(text);
   },
-  toggle: ({ text }) => {
-    if (state === 'playing') {
-      audio.pause();
-      show('paused', 'Paused. Taking a breather.');
-    } else if (state === 'paused') {
-      show('playing', clips[at] ? reading() : pending);
-      if (clips[at]) playAudio();
-    } else play(text);
+  // Each of these does nothing in the wrong state, so a double click is harmless.
+  play: ({ text }) => {
+    if (state === 'idle') play(text);
+  },
+  pause: () => {
+    if (state !== 'playing') return;
+    audio.pause();
+    show('paused', 'Paused. Taking a breather.');
+  },
+  resume: () => {
+    if (state !== 'paused') return;
+    show('playing', clips[at] ? reading() : pending);
+    if (clips[at]) playAudio();
   },
   stop: () => reset('Stopped. Ready when you are.'),
   speed: ({ speed }) => {
@@ -119,14 +121,22 @@ const commands = {
   },
 };
 
-chrome.runtime.onMessage.addListener((message) => {
-  if (message.to === 'player') commands[message.type](message);
+chrome.runtime.onMessage.addListener((message, sender, answer) => {
+  if (message.to !== 'player') return;
+  answer(true); // tells public/background.js that it got here
+  commands[message.type](message);
 });
 
 audio.onplaying = () => {
-  if (state !== 'playing' || audio.paused || audio.ended) return;
+  if (state === 'idle' || audio.paused || audio.ended) return;
   audible = true;
-  show(state);
+  badge = String(at + 1);
+  show('playing', reading());
+};
+
+// Chrome can pause the sound itself, for example with the keyboard's play/pause key. Keep up with it.
+audio.onpause = () => {
+  if (audible && audio.paused && !audio.ended) commands.pause();
 };
 
 audio.onwaiting = () => {

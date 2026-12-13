@@ -24,7 +24,6 @@ chrome.action.setBadgeBackgroundColor({ color: '#ffb38a' });
 chrome.action.setBadgeTextColor({ color: '#16222b' });
 
 // The hidden page that makes and plays the sound, so she keeps reading with nothing open.
-let opening;
 async function openPlayer() {
   if (await chrome.offscreen.hasDocument()) return;
   await chrome.offscreen.createDocument({
@@ -34,13 +33,22 @@ async function openPlayer() {
   });
 }
 
-async function tellPlayer(message) {
-  try {
-    opening ??= openPlayer().finally(() => (opening = undefined));
-    await opening;
-    await chrome.runtime.sendMessage({ ...message, to: 'player' });
-  } catch (error) {
-    console.error(error);
-    chrome.action.setBadgeText({ text: '!' });
+// One at a time, so commands arrive in the order they were given.
+let queue = Promise.resolve();
+function tellPlayer(message) {
+  queue = queue.then(() => deliver({ ...message, to: 'player' }));
+}
+
+async function deliver(message) {
+  for (let tries = 0; tries < 3; tries++) {
+    try {
+      await openPlayer();
+      // Only the player answers. No answer means it was just closing, so open it again.
+      if (await chrome.runtime.sendMessage(message)) return;
+    } catch (error) {
+      console.warn(error);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
+  chrome.action.setBadgeText({ text: '!' });
 }
