@@ -76,7 +76,9 @@ button:disabled { background: var(--ground); color: var(--soft); cursor: default
   background: #203443;
 }
 
-.portrait { display: block; width: min(100%, 240px); height: 184px; }
+/* The same picture three times: the base, then only her closed eyes and only her open mouth on top. */
+.portrait { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 240px; }
+.portrait img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .room h1 {
   width: 100%;
   margin: 0;
@@ -86,34 +88,19 @@ button:disabled { background: var(--ground); color: var(--soft); cursor: default
   font-size: 20px;
   line-height: 1.2;
 }
-.eyes-closed, .mouth-speaking { opacity: 0; }
-.portrait-head { transform-origin: 120px 130px; }
-
-[data-state="idle"] .eyes-open { animation: blink 6s infinite; }
-[data-state="idle"] .eyes-closed { animation: closed-blink 6s infinite; }
-[data-state="paused"] .eyes-open, [data-state="playing"] .mouth-rest { opacity: 0; }
+.portrait .eyes-closed, .portrait .mouth-speaking { opacity: 0; }
 [data-state="paused"] .eyes-closed, [data-state="playing"] .mouth-speaking { opacity: 1; }
-[data-state="playing"] .portrait-head { animation: sway 2s ease-in-out infinite alternate; }
-[data-state="playing"] .mouth-speaking {
-  animation: speak .34s ease-in-out infinite alternate;
-  transform-origin: 120px 114px;
-}
+[data-state="idle"] .eyes-closed, [data-state="playing"] .eyes-closed { animation: blink 5s infinite; }
+[data-state="playing"] .mouth-speaking { animation: speak 1.1s infinite; }
 
 @keyframes blink {
-  0%, 94%, 98%, 100% { opacity: 1; }
-  96% { opacity: 0; }
-}
-@keyframes closed-blink {
   0%, 94%, 98%, 100% { opacity: 0; }
-  96% { opacity: 1; }
+  95.5%, 96.5% { opacity: 1; }
 }
-@keyframes sway {
-  from { transform: rotate(-1.2deg); }
-  to { transform: rotate(1.2deg); }
-}
+/* Uneven on purpose: an even beat looks like a machine. */
 @keyframes speak {
-  from { transform: scaleY(.18); }
-  to { transform: scaleY(1); }
+  0%, 18%, 32%, 52%, 60%, 84%, 100% { opacity: 0; }
+  6%, 14%, 38%, 47%, 66%, 78% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

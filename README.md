@@ -30,4 +30,6 @@ The first time you open it or have it read something, it downloads the voice mod
 - [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) and [kokoro-js](https://github.com/hexgrad/kokoro), Apache-2.0
 - [phonemizer](https://github.com/xenova/phonemizer.js), which includes [espeak-ng](https://github.com/espeak-ng/espeak-ng), GPL-3.0
 
+The character is an original design, made with Google Antigravity's image generator.
+
 License: GPL-3.0.
