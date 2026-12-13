@@ -15,14 +15,14 @@ const load = async (name) => {
   const file = await readFile(new URL(`../node_modules/kokoro-js/voices/${name}.bin`, import.meta.url));
   return new Float32Array(new Uint8Array(file).buffer);
 };
-const [heart, bella, alpha] = await Promise.all(['af_heart', 'af_bella', 'jf_alpha'].map(load));
+const [heart, bella, kore] = await Promise.all(['af_heart', 'af_bella', 'af_kore'].map(load));
 
-// Normal speaking tone: af_nicole is left out because it is a whisper voice.
+// A grown woman's normal speaking tone: no whisper voice (af_nicole) and no raised pitch, which sounds like a child.
 const SAMPLES = {
-  '5-heart-bright': [heart, 2.5],
-  '6-bella-bright': [bella, 2.5],
-  '7-heart-bella': [blend([[heart, 0.5], [bella, 0.5]]), 3.5],
-  '8-heart-japanese': [blend([[heart, 0.6], [alpha, 0.4]]), 2.5],
+  '9-heart-natural': [heart, 0],
+  '10-bella-natural': [bella, 0],
+  '11-heart-bella-low': [blend([[heart, 0.5], [bella, 0.5]]), -1],
+  '12-heart-kore-low': [blend([[heart, 0.6], [kore, 0.4]]), -1],
 };
 
 await mkdir('samples', { recursive: true });
