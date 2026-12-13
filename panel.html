@@ -99,7 +99,8 @@
       <h1>anime_dub</h1>
     </header>
     <label for="text">What should I read to you?</label>
-    <textarea id="text" placeholder="Paste your text here"></textarea>
+    <!-- Read-only until the player answers and src/panel.js fills in the saved draft. -->
+    <textarea id="text" placeholder="Paste your text here" readonly></textarea>
     <div class="buttons">
       <button id="toggle" class="main">Play</button>
       <button id="stop" disabled>Stop</button>

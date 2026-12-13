@@ -36,7 +36,10 @@ text.oninput = () => {
   draft = text.value;
   chrome.storage.session.set({ draft }).catch(console.error);
 };
-toggle.onclick = () => send({ playing: 'pause', paused: 'resume' }[state] ?? 'play', { text: text.value });
+toggle.onclick = (event) => {
+  if (event.detail > 1) return; // the second half of a double click would pause what the first one started
+  send({ playing: 'pause', paused: 'resume' }[state] ?? 'play', { text: text.value });
+};
 stop.onclick = () => send('stop');
 speed.oninput = () => {
   showSpeed(speed.value);
