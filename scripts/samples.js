@@ -15,14 +15,14 @@ const load = async (name) => {
   const file = await readFile(new URL(`../node_modules/kokoro-js/voices/${name}.bin`, import.meta.url));
   return new Float32Array(new Uint8Array(file).buffer);
 };
-const [heart, bella, kore] = await Promise.all(['af_heart', 'af_bella', 'af_kore'].map(load));
+const [heart, kore, sarah] = await Promise.all(['af_heart', 'af_kore', 'af_sarah'].map(load));
 
-// A grown woman's normal speaking tone: no whisper voice (af_nicole) and no raised pitch, which sounds like a child.
+// A grown woman with lively delivery. af_kore and af_sarah have the widest pitch swings of the American voices.
+// No whisper voice (af_nicole). Pitch stays in the adult range: too high sounds like a child.
 const SAMPLES = {
-  '9-heart-natural': [heart, 0],
-  '10-bella-natural': [bella, 0],
-  '11-heart-bella-low': [blend([[heart, 0.5], [bella, 0.5]]), -1],
-  '12-heart-kore-low': [blend([[heart, 0.6], [kore, 0.4]]), -1],
+  '13-kore-lively': [kore, 1.5],
+  '14-heart-kore-lively': [blend([[heart, 0.4], [kore, 0.6]]), 1],
+  '15-heart-sarah-lively': [blend([[heart, 0.4], [sarah, 0.6]]), 0],
 };
 
 await mkdir('samples', { recursive: true });
