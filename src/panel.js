@@ -127,3 +127,18 @@ worker.onmessage = ({ data }) => {
   clips[data.index] = URL.createObjectURL(data.blob);
   if (data.index === at) playClip();
 };
+
+// Text sent by the right-click menu in this window (see public/background.js).
+const { id: windowId } = await chrome.windows.getCurrent();
+const key = `read-${windowId}`;
+
+function readSelection(selection) {
+  if (!selection) return;
+  chrome.storage.session.remove(key);
+  if (state !== 'idle') reset();
+  text.value = selection;
+  toggle.click();
+}
+
+chrome.storage.session.onChanged.addListener((changes) => readSelection(changes[key]?.newValue));
+readSelection((await chrome.storage.session.get(key))[key]);
