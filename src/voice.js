@@ -1,7 +1,11 @@
-import { Tensor } from '@huggingface/transformers';
+import { RawAudio, Tensor } from '@huggingface/transformers';
 
 const STYLE_DIM = 256;
 const SAMPLE_RATE = 24000;
+
+// Her voice: mostly af_kore (the liveliest adult voice) with af_heart (the cleanest one).
+export const KORE = 0.6;
+export const SEMITONES = 1;
 
 // Each part is [voice table, weight]; weights should add up to 1.
 export function blend(parts) {
@@ -21,6 +25,6 @@ export function setVoice(tts, table, semitones = 0) {
       style: new Tensor('float32', style, [1, STYLE_DIM]),
       speed: new Tensor('float32', [speed / ratio], [1]),
     });
-    return { audio: waveform.data, sampling_rate: Math.round(SAMPLE_RATE * ratio) };
+    return new RawAudio(waveform.data, Math.round(SAMPLE_RATE * ratio));
   };
 }

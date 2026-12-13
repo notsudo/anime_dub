@@ -5,6 +5,8 @@
   "type": "module",
   "license": "GPL-3.0-only",
   "scripts": {
+    "build": "vite build",
+    "test": "node --test",
     "samples": "node scripts/samples.js"
   },
   "dependencies": {

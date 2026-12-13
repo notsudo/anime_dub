@@ -2,7 +2,7 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import { RawAudio } from '@huggingface/transformers';
 import { KokoroTTS } from 'kokoro-js';
-import { blend, setVoice } from '../src/voice.js';
+import { blend, KORE, SEMITONES, setVoice } from '../src/voice.js';
 
 const TEXT = [
   "Hey, you're back. Get comfortable, and I'll read to you for a while.",
@@ -21,7 +21,7 @@ const [heart, kore, sarah] = await Promise.all(['af_heart', 'af_kore', 'af_sarah
 // No whisper voice (af_nicole). Pitch stays in the adult range: too high sounds like a child.
 const SAMPLES = {
   '13-kore-lively': [kore, 1.5],
-  '14-heart-kore-lively': [blend([[heart, 0.4], [kore, 0.6]]), 1],
+  '14-heart-kore-lively': [blend([[heart, 1 - KORE], [kore, KORE]]), SEMITONES],
   '15-heart-sarah-lively': [blend([[heart, 0.4], [sarah, 0.6]]), 0],
 };
 
