@@ -7,6 +7,7 @@ const IDLE_LIMIT = 5 * 60 * 1000; // then close, because the loaded voice takes 
 
 const audio = new Audio();
 let worker;
+let loaded; // whether this worker's voice is ready to make parts
 let patience = PATIENCE;
 let restarts = 0; // since the last part arrived
 let stuckTimer;
@@ -47,6 +48,7 @@ function startVoice() {
     worker.onmessage = null; // the new voice makes its missing parts again
     worker.terminate();
   }
+  loaded = false;
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   worker.onerror = (event) => fail(event.message);
   worker.onmessage = hear;
@@ -54,10 +56,11 @@ function startVoice() {
 
 // The voice can freeze without an error. If it's silent too long, start it again and carry on from the same part.
 function watch() {
+  const limit = loaded ? patience : 2 * patience; // loading can be slow the first time
   clearTimeout(stuckTimer);
   stuckTimer = setTimeout(() => {
     if (clips.length === asked) return; // parts arrive in order, so it owes nothing
-    console.warn(`The voice was silent for ${patience / 1000} seconds. Starting it again.`);
+    console.warn(`The voice was silent for ${limit / 1000} seconds. Starting it again.`);
     startVoice();
     if (restarts === 2) return fail('The voice froze three times in a row.', 'The voice keeps freezing. Press Play to try again.');
     restarts++;
@@ -65,7 +68,7 @@ function watch() {
     preparing('The voice got stuck, so I’m starting it again.', '…');
     asked = clips.length;
     askAhead();
-  }, patience);
+  }, limit);
 }
 
 // The message while the current part isn't made yet.
@@ -187,17 +190,18 @@ audio.onwaiting = () => {
 };
 
 audio.onended = () => {
+  if (audio.src !== clips[at]) return; // a late event from text she's no longer reading
   audible = false;
   URL.revokeObjectURL(clips[at]);
   at++;
   if (at === chunks.length) return reset('Done. That’s the last page.');
-  pending = 'Getting the next part ready.';
-  show(state, state === 'playing' && !clips[at] ? pending : undefined);
-  askAhead();
   if (clips[at]) playClip();
+  else preparing('Getting the next part ready.', '…');
+  askAhead();
 };
 
 function hear({ data }) {
+  if (data.type === 'ready') loaded = true;
   watch();
   if (data.type === 'progress') {
     const percent = Math.round((100 * data.loaded) / data.total);

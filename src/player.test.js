@@ -11,7 +11,11 @@ let command;
 
 globalThis.window = { close() {} };
 globalThis.localStorage = {};
+let audio;
 globalThis.Audio = class {
+  constructor() {
+    audio = this;
+  }
   play = async () => {};
   pause() {}
 };
@@ -37,10 +41,14 @@ await import('./player.js');
 
 const parts = (voice) => voice.asked.map(({ index }) => index);
 const answer = (voice, index) => voice.onmessage({ data: { type: 'audio', run: voice.asked.at(-1).run, index, blob: new Blob() } });
+const ready = (voice) => voice.onmessage({ data: { type: 'ready' } });
 const text = Array.from({ length: 6 }, (_, i) => `This is sentence number ${i} and it is long enough.`).join(' ');
 
 test('a frozen voice is started again at the part it owed, and gives up after three freezes', () => {
   command('read', { text });
+  mock.timers.tick(59_000); // loading may take longer than making a part
+  assert.equal(voices.length, 1);
+  ready(voices[0]);
   answer(voices[0], 0);
   assert.deepEqual(parts(voices[0]), [0, 1, 2]);
 
@@ -55,10 +63,10 @@ test('a frozen voice is started again at the part it owed, and gives up after th
   assert.deepEqual(parts(voices[1]), [2]);
   assert.match(view.message, /Reading part 1 of 6/); // the parts already made keep playing
 
-  mock.timers.tick(60_000);
   mock.timers.tick(120_000);
+  mock.timers.tick(240_000);
   const fresh = voices.at(-1);
-  fresh.onmessage({ data: { type: 'ready' } }); // doesn't hide the error
+  ready(fresh); // doesn't hide the error
   assert.equal(view.state, 'idle');
   assert.equal(view.badge, '!');
   assert.match(view.message, /keeps freezing/);
@@ -77,4 +85,16 @@ test('a voice that owes nothing is left alone', () => {
   const before = voices.length;
   mock.timers.tick(200_000);
   assert.equal(voices.length, before);
+});
+
+test('a late "ended" from the old text does not skip the first part of the new one', () => {
+  command('read', { text });
+  answer(voices.at(-1), 0);
+  command('read', { text });
+  audio.onended();
+  answer(voices.at(-1), 0);
+  assert.match(view.message, /Reading part 1 of 6/);
+  audio.onended();
+  assert.equal(view.badge, '…'); // part 2 isn't made yet
+  assert.match(view.message, /next part/);
 });

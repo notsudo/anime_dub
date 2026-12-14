@@ -6,7 +6,9 @@ const send = (type, data) => chrome.runtime.sendMessage({ to: 'background', type
 // What was typed here, kept apart from what she's reading. It's in memory only, and gone when Chrome closes.
 let { draft } = await chrome.storage.session.get('draft');
 chrome.storage.session.onChanged.addListener((changes) => {
-  if (changes.draft) draft = changes.draft.newValue;
+  if (!changes.draft) return;
+  draft = changes.draft.newValue;
+  if (state === 'idle' && !document.hasFocus()) text.value = draft; // typed in the popup while the pane is open, or the other way round
 });
 
 let state; // unknown until the player answers
