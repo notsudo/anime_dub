@@ -16,6 +16,6 @@ const license = {
 export default defineConfig({
   base: './',
   plugins: [license],
-  build: { target: 'chrome123', rollupOptions: { input: ['panel.html', 'player.html'] } },
+  build: { target: 'chrome123', modulePreload: { polyfill: false }, rollupOptions: { input: ['panel.html', 'player.html'] } },
   worker: { format: 'es', plugins: () => [noCdn] },
 });

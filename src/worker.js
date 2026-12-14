@@ -52,6 +52,7 @@ let queue = Promise.resolve();
 async function generate(tts, text, speed) {
   try {
     const { audio, sampling_rate } = await tts.generate(text, { speed });
+    postMessage({ type: 'working' }); // a part made in many pieces is slow, not frozen
     return { clips: [audio], sampling_rate };
   } catch (error) {
     const halves = halve(text);

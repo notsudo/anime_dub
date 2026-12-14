@@ -7,6 +7,7 @@ Free Software Foundation. It comes with NO WARRANTY. See GPL-3.0.txt.
 
 Complete source code, including how to build it:
 https://github.com/notsudo/anime_dub
+Every version in the Chrome Web Store has a tag there, like v0.5.1.
 
 
 What it is built on
@@ -25,18 +26,19 @@ Transformers.js 3.8.1 (@huggingface/transformers)
 
 phonemizer 1.2.1
   by Xenova. Apache License 2.0 (Apache-2.0.txt).
-  https://github.com/xenova/phonemizer.js
+  https://github.com/xenova/phonemizer.js/tree/6835144b7ee9043129222549c1ed2f6a27216278
 
 eSpeak NG, inside phonemizer
   by the eSpeak NG authors. GNU General Public License, version 3 or later
   (GPL-3.0.txt).
+  Source, and how to compile it for the web (the "emscripten" folder):
   https://github.com/espeak-ng/espeak-ng
+  phonemizer doesn't say which version of eSpeak NG it was made from.
 
 ONNX Runtime Web
   Copyright (c) Microsoft Corporation. MIT License (below).
-  https://github.com/microsoft/onnxruntime
-  Its own third-party notices:
-  https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt
+  https://github.com/microsoft/onnxruntime/tree/89f8206ba4
+  What is inside it: onnxruntime-ThirdPartyNotices.txt.
 
 @huggingface/jinja 0.5
   Copyright (c) 2023 Hugging Face. MIT License (below).

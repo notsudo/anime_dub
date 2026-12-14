@@ -6,7 +6,7 @@
   "license": "GPL-3.0-only",
   "scripts": {
     "build": "vite build",
-    "package": "npm run build && ! grep -rq cdn.jsdelivr dist && rm -f anime_dub-*.zip && cd dist && zip -qrX ../anime_dub-$npm_package_version.zip . -x '*.DS_Store'",
+    "package": "npm run build && ! grep -rqF cdn.jsdelivr dist && rm -f anime_dub.zip && cd dist && zip -qrX ../anime_dub.zip . -x '*.DS_Store'",
     "test": "node --test",
     "samples": "node scripts/samples.js"
   },

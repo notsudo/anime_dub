@@ -4,7 +4,7 @@ Copy each part into the same field in the [Developer Dashboard](https://chrome.g
 
 ## Package
 
-Upload `anime_dub-0.5.1.zip` (`npm run package` makes it).
+Upload `anime_dub.zip` (`npm run package` makes it).
 
 ## Store listing tab
 
@@ -21,12 +21,12 @@ HOW TO USE IT
 
 WHAT YOU GET
 • A natural grown-up voice that gets livelier with the text and pauses like a person would.
-• Any speed from 0.5x to 3x. Change it while she's talking.
+• Speed from 0.5x to 3x. Change it while she's talking.
 • Pause, resume and stop whenever you like.
 • An anime character who talks while she reads and rests when you pause.
 
 YOUR TEXT STAYS WITH YOU
-Your text never leaves your computer. No account, no ads, no tracking. anime_dub only sees the text you highlight or paste, and it can't read the pages you visit.
+Your text never leaves your computer. No account, no ads, no tracking. anime_dub only uses the text you highlight or paste, and it can't read the pages you visit.
 
 GOOD TO KNOW
 • The first time, it downloads the voice from Hugging Face. That's about 330 MB, or about 90 MB on computers without WebGPU. After that it works offline.
@@ -117,5 +117,6 @@ No account needed.
 ## Before you press Submit
 
 1. The repository must be public. Until then the source link, the privacy policy and the support page show an error to everyone else, and Google rejects a privacy link that doesn't open.
-2. Google asks for a developer account (a one-time fee), a checked contact email and 2-step login.
-3. Google asks if you're a "trader" under EU law. Answer that yourself: it's about whether you publish this as a business.
+2. The version needs a tag on GitHub (`git tag v0.5.1 && git push origin v0.5.1`), because the license notes point to it.
+3. Google asks for a developer account (a one-time fee), a checked contact email and 2-step login. You can't change the account's email later, so Google suggests a separate one.
+4. Google asks if you're a "trader" under EU law. Answer that yourself: it's about whether you publish this as a business.

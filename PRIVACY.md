@@ -8,16 +8,16 @@ anime_dub reads text aloud. It does that on your own computer. **Your text is ne
 
 | What | Why | Where it stays | How long |
 |---|---|---|---|
-| Text you highlight and choose to read with the right-click menu | To read it to you | In your computer's memory | Until about 5 minutes after she stops reading |
+| Text you highlight and choose to read with the right-click menu | To read it to you | In your computer's memory | Until about 5 minutes after she stops reading and you've closed the popup or side panel |
 | Text you type or paste | To read it to you, and so you don't lose it when the popup closes | In your computer's memory | Until you close Chrome |
 | Your reading speed | So you don't have to set it again | In Chrome, on your computer | Until you remove anime_dub |
-| The voice files | To make the voice without the internet | In Chrome, on your computer | Until you remove anime_dub |
+| The voice files | To make the voice without the internet | In Chrome, on your computer | Until an update replaces them, or you remove anime_dub |
 
-anime_dub can't see the pages you visit. Chrome only gives it the text you highlighted, and only when you choose **Read with anime_dub**.
+anime_dub can't read the pages you visit. When you choose **Read with anime_dub**, Chrome gives it the text you highlighted. Chrome also includes the page's address, but anime_dub ignores it and never saves it.
 
 ## What goes over the internet
 
-The first time you use it, and again if an update needs a new voice, anime_dub downloads the voice files from [Hugging Face](https://huggingface.co). Like any website, Hugging Face can see your IP address and basic details about your browser when that happens. Your text is not part of it. See [Hugging Face's privacy policy](https://huggingface.co/privacy).
+The first time you use it, anime_dub downloads the voice files from [Hugging Face](https://huggingface.co). It only does that again if an update needs a new voice, or if the saved files are gone. Like any website, Hugging Face can see your IP address and basic details about your browser when that happens. Your text is not part of it. See [Hugging Face's privacy policy](https://huggingface.co/privacy).
 
 anime_dub is built so that it can't contact any other website.
 

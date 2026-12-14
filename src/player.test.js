@@ -99,6 +99,20 @@ test('a late "ended" from the old text does not skip the first part of the new o
   assert.match(view.message, /next part/);
 });
 
+test('a part made in many pieces is not mistaken for a frozen voice', () => {
+  command('read', { text });
+  const before = voices.length;
+  ready(voices.at(-1));
+  for (let piece = 0; piece < 5; piece++) {
+    mock.timers.tick(29_000);
+    voices.at(-1).onmessage({ data: { type: 'working' } });
+  }
+  assert.equal(voices.length, before);
+  mock.timers.tick(30_000); // silent for too long after all
+  assert.equal(voices.length, before + 1);
+  command('stop');
+});
+
 test('when the graphics card drops out, the voice starts again at once', () => {
   command('read', { text });
   answer(voices.at(-1), 0);
