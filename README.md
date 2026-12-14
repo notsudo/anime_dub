@@ -4,7 +4,7 @@ A Chrome extension that reads text aloud in a warm, lively anime-style voice. Hi
 
 ## Install
 
-Needs Node 24 and Chrome 116 or newer.
+Needs Node 24 and Chrome 123 or newer.
 
 ```bash
 npm install

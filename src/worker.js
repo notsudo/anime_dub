@@ -16,10 +16,13 @@ env.backends.onnx.wasm.wasmPaths = { mjs: here(ortModule), wasm: here(ortWasm) }
 const VERSION = '1939ad2a8e416c0acfeecc08a694d14ef25f2231';
 env.remotePathTemplate = `{model}/resolve/${VERSION}/`;
 
-// Every version is a separate 326 MB download, so don't keep old ones.
+// Every version is a separate 326 MB download, so don't keep old ones. First make sure this one was
+// saved: on a full disk it can load without being saved.
 async function dropOldVersions() {
   const cache = await caches.open('transformers-cache');
-  for (const { url } of await cache.keys()) if (!url.includes(VERSION)) await cache.delete(url);
+  const urls = (await cache.keys()).map(({ url }) => url);
+  if (!urls.some((url) => url.includes(VERSION) && url.endsWith('.onnx'))) return;
+  for (const url of urls) if (!url.includes(VERSION)) await cache.delete(url);
 }
 
 const loadTable = async (url) => new Float32Array(await (await fetch(here(url))).arrayBuffer());
@@ -33,6 +36,8 @@ async function load() {
       if (status === 'progress' && file.endsWith('.onnx')) postMessage({ type: 'progress', loaded, total });
     },
   });
+  // macOS stops graphics work that slows down the rest of the Mac. Parts in the making would then never finish.
+  if (gpu) (await env.backends.onnx.webgpu.device).lost.then(({ reason, message }) => postMessage({ type: 'lost', message: `${reason}: ${message}` }));
   setVoice(tts, blend([[heart, 1 - KORE], [kore, KORE]]), SEMITONES);
   await tts.generate('Hi.'); // the first run is slow, so get it over with before Play
   postMessage({ type: 'ready' });

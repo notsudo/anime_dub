@@ -50,7 +50,7 @@ test('a frozen voice is started again at the part it owed, and gives up after th
   assert.equal(voices.length, 1);
   ready(voices[0]);
   answer(voices[0], 0);
-  assert.deepEqual(parts(voices[0]), [0, 1, 2]);
+  assert.deepEqual(parts(voices[0]), [0, 1, 2, 3, 4, 5]);
 
   mock.timers.tick(29_000);
   answer(voices[0], 1); // slow, but alive
@@ -60,7 +60,7 @@ test('a frozen voice is started again at the part it owed, and gives up after th
   mock.timers.tick(1_000);
   assert.equal(voices.length, 2);
   assert.ok(voices[0].stopped);
-  assert.deepEqual(parts(voices[1]), [2]);
+  assert.deepEqual(parts(voices[1]), [2, 3, 4, 5]);
   assert.match(view.message, /Reading part 1 of 6/); // the parts already made keep playing
 
   mock.timers.tick(120_000);
@@ -73,10 +73,10 @@ test('a frozen voice is started again at the part it owed, and gives up after th
 
   // The next Play starts with a fresh voice and full patience.
   command('play', { text });
-  assert.deepEqual(parts(fresh), [0, 1, 2]);
+  assert.deepEqual(parts(fresh), [0, 1, 2, 3, 4, 5]);
   answer(fresh, 0);
   mock.timers.tick(30_000);
-  assert.deepEqual(parts(voices.at(-1)), [1, 2]);
+  assert.deepEqual(parts(voices.at(-1)), [1, 2, 3, 4, 5]);
 });
 
 test('a voice that owes nothing is left alone', () => {
@@ -97,4 +97,20 @@ test('a late "ended" from the old text does not skip the first part of the new o
   audio.onended();
   assert.equal(view.badge, '…'); // part 2 isn't made yet
   assert.match(view.message, /next part/);
+});
+
+test('when the graphics card drops out, the voice starts again at once', () => {
+  command('read', { text });
+  answer(voices.at(-1), 0);
+  const lost = () => voices.at(-1).onmessage({ data: { type: 'lost', message: 'test' } });
+  const before = voices.length;
+  lost();
+  assert.equal(voices.length, before + 1);
+  assert.deepEqual(parts(voices.at(-1)), [1, 2, 3, 4, 5]);
+  assert.match(view.message, /Reading part 1 of 6/); // part 1 keeps playing
+  command('stop');
+  lost(); // with nothing to read: quietly get a working voice for the next Play
+  assert.equal(voices.length, before + 2);
+  assert.equal(view.state, 'idle');
+  assert.equal(view.badge, '');
 });

@@ -7,6 +7,7 @@ Project note and Build Brief: `~/Documents/Brain/Notes/anime_dub.md`. Read it be
 - `src/panel.js` is only a remote control, used by both the popup and the side pane (`panel.html`). Its commands go through `public/background.js`, which opens the player when needed.
 - `src/delivery.js` picks speed and pause per part. The portrait is three stacked images in `src/character/` (base, closed eyes, open mouth), driven by `data-state` on `body`. The full-size originals are in `art/`: to change her, edit `art/base.jpg` so the layers still line up. She is always an adult.
 - Look: every colour comes from her picture (hair, cardigan, eyes) and is a variable at the top of `src/panel.css`. No blue and no orange. Status messages are shown as anime subtitles over the portrait.
+- macOS can stop her graphics work when the Mac is busy ("Impacting Interactivity"). The worker then posts `lost` and the player restarts it at once.
 - The manifest's content security policy only lets the extension reach Hugging Face. The voice model is pinned to one version in `src/worker.js` (`VERSION`).
 - `npm run build` writes `dist/`, which is what Chrome loads. `npm test` runs the tests.
 - The voice is an original mix of Kokoro's stock voices: adult woman, normal tone. Never clone or imitate a real person.

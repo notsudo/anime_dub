@@ -1,6 +1,6 @@
 import { split } from './split.js';
 
-const AHEAD = 2; // chunks made in advance, so there's no gap between sentences
+const AHEAD = 6; // chunks made in advance, enough to keep talking while a lost voice starts again
 const PREPARING = 'Getting the voice ready. Give me a moment.';
 const PATIENCE = 30 * 1000; // how long the voice may stay silent while it owes a part
 const IDLE_LIMIT = 5 * 60 * 1000; // then close, because the loaded voice takes a lot of memory
@@ -54,20 +54,26 @@ function startVoice() {
   worker.onmessage = hear;
 }
 
-// The voice can freeze without an error. If it's silent too long, start it again and carry on from the same part.
+// Carries on from the same part.
+function restartVoice(reason) {
+  console.warn(`Starting the voice again. ${reason}`);
+  startVoice();
+  if (clips.length === asked) return; // parts arrive in order, so it owed nothing
+  if (restarts === 2) return fail('The voice stopped three times in a row.', 'The voice keeps freezing. Press Play to try again.');
+  restarts++;
+  preparing('The voice got stuck, so I’m starting it again.', '…');
+  asked = clips.length;
+  askAhead();
+}
+
+// The voice can also freeze without saying why, so don't wait for a part forever.
 function watch() {
   const limit = loaded ? patience : 2 * patience; // loading can be slow the first time
   clearTimeout(stuckTimer);
   stuckTimer = setTimeout(() => {
-    if (clips.length === asked) return; // parts arrive in order, so it owes nothing
-    console.warn(`The voice was silent for ${limit / 1000} seconds. Starting it again.`);
-    startVoice();
-    if (restarts === 2) return fail('The voice froze three times in a row.', 'The voice keeps freezing. Press Play to try again.');
-    restarts++;
+    if (clips.length === asked) return;
     patience *= 2; // maybe it's only slow
-    preparing('The voice got stuck, so I’m starting it again.', '…');
-    asked = clips.length;
-    askAhead();
+    restartVoice(`It was silent for ${limit / 1000} seconds.`);
   }, limit);
 }
 
@@ -203,6 +209,7 @@ audio.onended = () => {
 function hear({ data }) {
   if (data.type === 'ready') loaded = true;
   watch();
+  if (data.type === 'lost') return restartVoice(data.message);
   if (data.type === 'progress') {
     const percent = Math.round((100 * data.loaded) / data.total);
     if (percent === lastPercent) return;

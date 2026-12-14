@@ -21,8 +21,10 @@ chrome.runtime.onMessage.addListener((update) => {
   document.body.dataset.state = state === 'playing' && !audible ? 'idle' : state;
   toggleLabel.textContent = { idle: 'Play', playing: 'Pause', paused: 'Resume' }[state];
   toggle.classList.toggle('pauses', state === 'playing'); // picks the icon
+  if (state === 'idle' && document.activeElement === stop) toggle.focus(); // a disabled button would drop the keyboard's place
   stop.disabled = state === 'idle';
   text.readOnly = state !== 'idle';
+  status.ariaLive = /%/.test(message) ? 'off' : 'polite'; // don't have a screen reader say every percent
   if (status.textContent !== message) status.textContent = message;
   // Leave the box and the slider alone while they're being used here.
   if (state !== 'idle') text.value = update.text;
