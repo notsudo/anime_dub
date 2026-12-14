@@ -20,7 +20,7 @@ let at = 0; // chunk being played
 let state = 'idle'; // idle | playing | paused
 let audible = false;
 let pending = PREPARING;
-let message = 'Getting my voice ready. Your text stays on this computer.';
+let message = 'Getting my voice ready.\nYour text stays on this computer.';
 let badge = '';
 let source = ''; // the whole text, for a popup or pane that opens later
 let idleTimer;
@@ -207,10 +207,10 @@ function hear({ data }) {
     const percent = Math.round((100 * data.loaded) / data.total);
     if (percent === lastPercent) return;
     lastPercent = percent;
-    preparing(`Loading the voice: ${percent}% of ${Math.round(data.total / 1e6)} MB. You only download it once.`, `${percent}%`);
+    preparing(`Loading the voice: ${percent}% of ${Math.round(data.total / 1e6)} MB.\nYou only download it once.`, `${percent}%`);
     return;
   }
-  if (data.type === 'ready') return preparing(state === 'idle' ? 'Ready when you are. Your text stays on this computer.' : PREPARING, '…');
+  if (data.type === 'ready') return preparing(state === 'idle' ? 'Ready when you are.\nYour text stays on this computer.' : PREPARING, '…');
   if (data.run !== run) return;
   if (data.type === 'error') return fail(data.message);
   restarts = 0;

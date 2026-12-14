@@ -1,6 +1,6 @@
 // The popup and the side pane: a remote control for src/player.js, which makes and plays the sound.
 const $ = (id) => document.getElementById(id);
-const [text, toggle, stop, speed, speedValue, status] = ['text', 'toggle', 'stop', 'speed', 'speed-value', 'status'].map($);
+const [text, toggle, toggleLabel, stop, speed, speedValue, status] = ['text', 'toggle', 'toggle-label', 'stop', 'speed', 'speed-value', 'status'].map($);
 const send = (type, data) => chrome.runtime.sendMessage({ to: 'background', type, ...data }).catch(console.error);
 
 // What was typed here, kept apart from what she's reading. It's in memory only, and gone when Chrome closes.
@@ -19,7 +19,8 @@ chrome.runtime.onMessage.addListener((update) => {
   const before = state;
   state = update.state;
   document.body.dataset.state = state === 'playing' && !audible ? 'idle' : state;
-  toggle.textContent = { idle: 'Play', playing: 'Pause', paused: 'Resume' }[state];
+  toggleLabel.textContent = { idle: 'Play', playing: 'Pause', paused: 'Resume' }[state];
+  toggle.classList.toggle('pauses', state === 'playing'); // picks the icon
   stop.disabled = state === 'idle';
   text.readOnly = state !== 'idle';
   if (status.textContent !== message) status.textContent = message;

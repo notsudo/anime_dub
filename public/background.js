@@ -20,8 +20,8 @@ chrome.runtime.onMessage.addListener((message) => {
   }
 });
 
-chrome.action.setBadgeBackgroundColor({ color: '#ffb38a' });
-chrome.action.setBadgeTextColor({ color: '#16222b' });
+chrome.action.setBadgeBackgroundColor({ color: '#f4cd6a' });
+chrome.action.setBadgeTextColor({ color: '#1d1619' });
 
 // The hidden page that makes and plays the sound, so she keeps reading with nothing open.
 async function openPlayer() {

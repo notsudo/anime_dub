@@ -17,7 +17,7 @@ npm run build
 
 After a new build, click the reload arrow on anime_dub in `chrome://extensions`, or the right-click menu may be missing.
 
-The first time you open it or have it read something, it downloads the voice model from Hugging Face, once: about 330 MB, or about 90 MB on computers without WebGPU. After that it works offline. Your text never leaves your computer.
+The first time you open it or have it read something, it downloads the voice model from Hugging Face, once: about 330 MB, or about 90 MB on computers without WebGPU. After that it works offline. Your text never leaves your computer: the extension is only able to contact Hugging Face, where the voice comes from.
 
 ## Develop
 

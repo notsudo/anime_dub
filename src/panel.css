@@ -1,94 +1,145 @@
+@font-face {
+  font-family: 'Zen Maru Gothic';
+  font-weight: 500;
+  src: url('./fonts/zen-maru-gothic-500-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Zen Maru Gothic';
+  font-weight: 700;
+  src: url('./fonts/zen-maru-gothic-700-latin.woff2') format('woff2');
+}
+
+/* Every colour comes from her picture. */
 :root {
   color-scheme: dark;
-  --ground: #16222b;
-  --raised: #20313d;
-  --line: #3b5262;
-  --text: #f3ece2;
-  --soft: #b4c2ca;
-  --accent: #ffb38a;
-  font: 15px/1.5 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --ground: #1d1619; /* the dark of her hair */
+  --raised: #2b2126;
+  --line: #57464d; /* the room at dusk */
+  --knit: #f0e4cd; /* her cardigan */
+  --soft: #cbbab5;
+  --eyes: #f4cd6a;
   background: var(--ground);
-  color: var(--text);
+  color: var(--knit);
+  scrollbar-color: var(--line) transparent;
 }
 
 * { box-sizing: border-box; }
+::selection { background: var(--eyes); color: var(--ground); }
 
 body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
   min-height: 100vh;
   margin: 0;
-  padding: 20px 16px;
+  /* Here and not on :root, because Chrome gives the body of extension pages its own font at 75% size. */
+  font: 500 15px/1.55 'Zen Maru Gothic', system-ui, sans-serif;
+  letter-spacing: 0.01em;
 }
+
+/* Chrome sizes the popup to its content, up to 600px tall. */
+.popup { width: 360px; min-height: 0; height: 600px; }
+
+.room { position: relative; flex-shrink: 0; }
+
+/* The same picture three times: the base, then only her closed eyes and only her open mouth on top. */
+.portrait {
+  position: relative;
+  height: max(280px, min(50vw, 380px));
+  mask-image: linear-gradient(#000 62%, transparent 97%);
+}
+.portrait img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+h1 {
+  position: absolute;
+  top: 14px;
+  left: 20px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+}
+
+/* Her lines, as the subtitles of a dub. The outline keeps them readable over the picture. */
+#status {
+  position: absolute;
+  inset: auto 20px 4px;
+  margin: 0;
+  color: var(--eyes);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-line;
+  -webkit-text-stroke: 5px var(--ground);
+  paint-order: stroke fill;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 20px 20px;
+}
+
+label { font-weight: 700; }
 
 textarea {
   flex: 1;
-  min-height: 160px;
-  padding: 12px;
+  min-height: 120px;
+  margin: 8px 0 16px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--raised);
   color: inherit;
+  caret-color: var(--eyes);
   font: inherit;
+  letter-spacing: inherit;
   resize: none;
 }
-textarea::placeholder { color: var(--soft); }
-textarea:read-only { color: var(--soft); }
+.popup textarea { min-height: 0; }
+textarea::placeholder, textarea:read-only { color: var(--soft); }
 
-/* Chrome sizes the popup to its content, up to 600px tall. */
-.popup { width: 360px; min-height: 0; height: 590px; padding: 12px 16px; }
-.popup textarea { min-height: 100px; }
-
-.buttons { display: flex; gap: 8px; }
+.buttons { display: flex; gap: 10px; }
 
 button {
-  min-height: 44px;
-  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px 0 16px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--raised);
+  border-radius: 14px;
+  background: none;
   color: inherit;
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   cursor: pointer;
+  transition: background-color 150ms, border-color 150ms;
 }
-button:hover:enabled { border-color: var(--accent); }
-button:disabled { background: var(--ground); color: var(--soft); cursor: default; }
-.main { flex: 1; border-color: var(--accent); background: var(--accent); color: var(--ground); }
-.main:hover:enabled { filter: brightness(1.08); }
+button:hover:enabled { background: var(--raised); border-color: var(--soft); }
+button:active:enabled { transform: translateY(1px); }
+button:disabled { color: var(--soft); opacity: 0.6; cursor: default; }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#toggle { flex: 1; border-color: transparent; background: var(--knit); color: var(--ground); font-size: 16px; }
+#toggle:hover:enabled { background: #fff8ea; }
 
-.speed { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; }
-.speed output { font-variant-numeric: tabular-nums; }
-.speed input { grid-column: 1 / -1; width: 100%; height: 24px; margin: 0; accent-color: var(--accent); }
+svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pause { display: none; stroke-width: 3.5; }
+.pauses .play { display: none; }
+.pauses .pause { display: inline; }
 
-#status { min-height: 3em; margin: 0; color: var(--soft); }
+:focus-visible { outline: 2px solid var(--eyes); outline-offset: 2px; }
 
-.room {
-  display: grid;
-  justify-items: center;
-  overflow: hidden;
-  flex-shrink: 0;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #203443;
-}
+.speed { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+.speed input { flex: 1; min-width: 0; height: 28px; margin: 0; accent-color: var(--knit); cursor: pointer; }
+.speed output { min-width: 3.2em; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 
-/* The same picture three times: the base, then only her closed eyes and only her open mouth on top. */
-.portrait { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 240px; }
-.portrait img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.room h1 {
-  width: 100%;
-  margin: 0;
-  padding: 5px 12px;
-  background: #192935;
-  color: var(--accent);
-  font-size: 20px;
-  line-height: 1.2;
-}
-.portrait .eyes-closed, .portrait .mouth-speaking { opacity: 0; }
+.eyes-closed, .mouth-speaking { opacity: 0; }
 [data-state="paused"] .eyes-closed, [data-state="playing"] .mouth-speaking { opacity: 1; }
 [data-state="idle"] .eyes-closed, [data-state="playing"] .eyes-closed { animation: blink 5s infinite; }
 [data-state="playing"] .mouth-speaking { animation: speak 1.1s infinite; }
@@ -105,4 +156,5 @@ button:disabled { background: var(--ground); color: var(--soft); cursor: default
 
 @media (prefers-reduced-motion: reduce) {
   .portrait * { animation: none !important; }
+  button { transition: none; }
 }

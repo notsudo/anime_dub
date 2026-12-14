@@ -12,6 +12,16 @@ import { blend, KORE, SEMITONES, setVoice, TooLong } from './voice.js';
 const here = (path) => new URL(path, self.location.href).href;
 env.backends.onnx.wasm.wasmPaths = { mjs: here(ortModule), wasm: here(ortWasm) };
 
+// One exact version of the voice, so a change on Hugging Face can't reach anyone unchecked.
+const VERSION = '1939ad2a8e416c0acfeecc08a694d14ef25f2231';
+env.remotePathTemplate = `{model}/resolve/${VERSION}/`;
+
+// Every version is a separate 326 MB download, so don't keep old ones.
+async function dropOldVersions() {
+  const cache = await caches.open('transformers-cache');
+  for (const { url } of await cache.keys()) if (!url.includes(VERSION)) await cache.delete(url);
+}
+
 const loadTable = async (url) => new Float32Array(await (await fetch(here(url))).arrayBuffer());
 
 async function load() {
@@ -26,6 +36,7 @@ async function load() {
   setVoice(tts, blend([[heart, 1 - KORE], [kore, KORE]]), SEMITONES);
   await tts.generate('Hi.'); // the first run is slow, so get it over with before Play
   postMessage({ type: 'ready' });
+  dropOldVersions().catch(console.error);
   return tts;
 }
 
