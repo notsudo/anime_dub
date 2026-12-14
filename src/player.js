@@ -44,10 +44,6 @@ function publish() {
 const reading = () => `Reading part ${at + 1} of ${chunks.length}. Here we go.`;
 
 function startVoice() {
-  if (worker) {
-    worker.onmessage = null; // the new voice makes its missing parts again
-    worker.terminate();
-  }
   loaded = false;
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   worker.onerror = (event) => fail(event.message);
@@ -56,9 +52,11 @@ function startVoice() {
 
 // Carries on from the same part.
 function restartVoice(reason) {
-  console.warn(`Starting the voice again. ${reason}`);
-  startVoice();
-  if (clips.length === asked) return; // parts arrive in order, so it owed nothing
+  console.warn(`The voice stopped. ${reason}`);
+  worker.onmessage = null; // the new voice makes its missing parts again
+  worker.terminate();
+  worker = undefined;
+  if (clips.length === asked) return; // it owed nothing (parts arrive in order), so wait until there's more to read
   if (restarts === 2) return fail('The voice stopped three times in a row.', 'The voice keeps freezing. Press Play to try again.');
   restarts++;
   preparing('The voice got stuck, so I’m starting it again.', '…');
@@ -86,6 +84,8 @@ function preparing(next, nextBadge) {
 }
 
 function askAhead() {
+  if (asked === chunks.length) return;
+  if (!worker) startVoice();
   if (clips.length === asked) watch();
   while (asked < chunks.length && asked <= at + AHEAD) {
     worker.postMessage({ run, index: asked, text: chunks[asked] });
@@ -111,7 +111,7 @@ function playAudio() {
 
 function reset(message) {
   run++;
-  worker.postMessage({ run }); // drops anything still waiting
+  worker?.postMessage({ run }); // drops anything still waiting
   audio.pause();
   clips.forEach((url) => URL.revokeObjectURL(url));
   [chunks, clips, asked, at] = [[], [], 0, 0];

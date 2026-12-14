@@ -18,10 +18,10 @@ env.remotePathTemplate = `{model}/resolve/${VERSION}/`;
 
 // Every version is a separate 326 MB download, so don't keep old ones. First make sure this one was
 // saved: on a full disk it can load without being saved.
-async function dropOldVersions() {
+async function dropOldVersions(file) {
   const cache = await caches.open('transformers-cache');
   const urls = (await cache.keys()).map(({ url }) => url);
-  if (!urls.some((url) => url.includes(VERSION) && url.endsWith('.onnx'))) return;
+  if (!urls.some((url) => url.endsWith(`${VERSION}/${file}`))) return;
   for (const url of urls) if (!url.includes(VERSION)) await cache.delete(url);
 }
 
@@ -41,7 +41,7 @@ async function load() {
   setVoice(tts, blend([[heart, 1 - KORE], [kore, KORE]]), SEMITONES);
   await tts.generate('Hi.'); // the first run is slow, so get it over with before Play
   postMessage({ type: 'ready' });
-  dropOldVersions().catch(console.error);
+  dropOldVersions(gpu ? 'onnx/model.onnx' : 'onnx/model_quantized.onnx').catch(console.error);
   return tts;
 }
 

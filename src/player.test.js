@@ -65,14 +65,14 @@ test('a frozen voice is started again at the part it owed, and gives up after th
 
   mock.timers.tick(120_000);
   mock.timers.tick(240_000);
-  const fresh = voices.at(-1);
-  ready(fresh); // doesn't hide the error
   assert.equal(view.state, 'idle');
   assert.equal(view.badge, '!');
   assert.match(view.message, /keeps freezing/);
 
   // The next Play starts with a fresh voice and full patience.
   command('play', { text });
+  const fresh = voices.at(-1);
+  ready(fresh);
   assert.deepEqual(parts(fresh), [0, 1, 2, 3, 4, 5]);
   answer(fresh, 0);
   mock.timers.tick(30_000);
@@ -109,8 +109,10 @@ test('when the graphics card drops out, the voice starts again at once', () => {
   assert.deepEqual(parts(voices.at(-1)), [1, 2, 3, 4, 5]);
   assert.match(view.message, /Reading part 1 of 6/); // part 1 keeps playing
   command('stop');
-  lost(); // with nothing to read: quietly get a working voice for the next Play
-  assert.equal(voices.length, before + 2);
+  lost(); // with nothing to read, it doesn't start again until it's needed
+  assert.equal(voices.length, before + 1);
   assert.equal(view.state, 'idle');
-  assert.equal(view.badge, '');
+  command('play', { text });
+  assert.equal(voices.length, before + 2);
+  assert.deepEqual(parts(voices.at(-1)), [0, 1, 2, 3, 4, 5]);
 });
