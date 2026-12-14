@@ -10,6 +10,8 @@ Project note and Build Brief: `~/Documents/Brain/Notes/anime_dub.md`. Read it be
 - macOS can stop her graphics work when the Mac is busy ("Impacting Interactivity"). The worker then posts `lost` and the player restarts it at once.
 - The manifest's content security policy only lets the extension reach Hugging Face. The voice model is pinned to one version in `src/worker.js` (`VERSION`).
 - `npm run build` writes `dist/`, which is what Chrome loads. `npm test` runs the tests.
+- `npm run package` writes `anime_dub-<version>.zip` for the Chrome Web Store. Raise the version in `public/manifest.json` and `package.json` first. It stops if the library's CDN address is back in the code, because reviewers reject that.
+- `store/listing.md` has the text for every field in the store's dashboard. `PRIVACY.md`, the listing and the app must always say the same thing.
 - The voice is an original mix of Kokoro's stock voices: adult woman, normal tone. Never clone or imitate a real person.
 - `npm run samples`: renders the voice options to `samples/` (not committed).
 - Extension code must all be bundled. Only the model's data files (weights and JSON config) may be downloaded at runtime, never code (Chrome Web Store rule).

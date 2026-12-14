@@ -1,0 +1,36 @@
+# anime_dub privacy policy
+
+Last updated: December 14, 2026
+
+anime_dub reads text aloud. It does that on your own computer. **Your text is never sent anywhere, and I don't collect any data about you.** There are no accounts, no ads and no tracking.
+
+## What anime_dub uses
+
+| What | Why | Where it stays | How long |
+|---|---|---|---|
+| Text you highlight and choose to read with the right-click menu | To read it to you | In your computer's memory | Until about 5 minutes after she stops reading |
+| Text you type or paste | To read it to you, and so you don't lose it when the popup closes | In your computer's memory | Until you close Chrome |
+| Your reading speed | So you don't have to set it again | In Chrome, on your computer | Until you remove anime_dub |
+| The voice files | To make the voice without the internet | In Chrome, on your computer | Until you remove anime_dub |
+
+anime_dub can't see the pages you visit. Chrome only gives it the text you highlighted, and only when you choose **Read with anime_dub**.
+
+## What goes over the internet
+
+The first time you use it, and again if an update needs a new voice, anime_dub downloads the voice files from [Hugging Face](https://huggingface.co). Like any website, Hugging Face can see your IP address and basic details about your browser when that happens. Your text is not part of it. See [Hugging Face's privacy policy](https://huggingface.co/privacy).
+
+anime_dub is built so that it can't contact any other website.
+
+## What is shared
+
+Nothing. I never receive your text or any other data, so I can't share it or sell it.
+
+anime_dub follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the Limited Use requirements.
+
+## Deleting your data
+
+Remove anime_dub from Chrome and everything above is deleted.
+
+## Changes and questions
+
+If this policy changes, the new version will be on this page with a new date. For questions, [open an issue on GitHub](https://github.com/notsudo/anime_dub/issues).

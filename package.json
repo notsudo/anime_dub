@@ -1,11 +1,12 @@
 {
   "name": "anime_dub",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
   "scripts": {
     "build": "vite build",
+    "package": "npm run build && ! grep -rq cdn.jsdelivr dist && rm -f anime_dub-*.zip && cd dist && zip -qrX ../anime_dub-$npm_package_version.zip . -x '*.DS_Store'",
     "test": "node --test",
     "samples": "node scripts/samples.js"
   },

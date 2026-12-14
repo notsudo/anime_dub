@@ -17,11 +17,12 @@ npm run build
 
 After a new build, click the reload arrow on anime_dub in `chrome://extensions`, or the right-click menu may be missing.
 
-The first time you open it or have it read something, it downloads the voice model from Hugging Face, once: about 330 MB, or about 90 MB on computers without WebGPU. After that it works offline. Your text never leaves your computer: the extension is only able to contact Hugging Face, where the voice comes from.
+The first time you open it or have it read something, it downloads the voice model from Hugging Face, once: about 330 MB, or about 90 MB on computers without WebGPU. After that it works offline. Your text never leaves your computer: the extension is only able to contact Hugging Face, where the voice comes from. See [PRIVACY.md](PRIVACY.md).
 
 ## Develop
 
 - `npm test` runs the tests.
+- `npm run package` makes the zip for the Chrome Web Store. The text and pictures for its page are in `store/`.
 - `npm run samples` writes voice samples to `samples/`.
 - The voice mix and pitch are at the top of `src/voice.js`.
 
@@ -31,5 +32,7 @@ The first time you open it or have it read something, it downloads the voice mod
 - [phonemizer](https://github.com/xenova/phonemizer.js), which includes [espeak-ng](https://github.com/espeak-ng/espeak-ng), GPL-3.0
 
 The character is an original design, made with Google Antigravity's image generator.
+
+Everything inside, with its licenses: [public/licenses/README.txt](public/licenses/README.txt).
 
 License: GPL-3.0.
