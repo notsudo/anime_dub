@@ -3,10 +3,10 @@
 Project note and Build Brief: `~/Documents/Brain/Notes/anime_dub.md`. Read it before planning a feature.
 
 - `src/voice.js`: voice blending and pitch, shared by the samples script and the extension.
-- `src/player.js` runs in a hidden offscreen page (`player.html`): playback, speed and state. It asks `src/worker.js` (Kokoro) for one part at a time. `src/split.js` makes the parts.
+- `src/player.js` runs in a hidden offscreen page (`player.html`): playback, speed and state. It asks `src/worker.js` (Kokoro) for one part at a time. If the voice owes a part and stays silent for 30 seconds, `watch()` starts a new worker at that part. `src/split.js` makes the parts.
 - `src/panel.js` is only a remote control, used by both the popup and the side pane (`panel.html`). Its commands go through `public/background.js`, which opens the player when needed.
 - `src/delivery.js` picks speed and pause per part. The portrait is three stacked images in `src/character/` (base, closed eyes, open mouth), driven by `data-state` on `body`. The full-size originals are in `art/`: to change her, edit `art/base.jpg` so the layers still line up. She is always an adult.
-- `npm run build` writes `dist/`, which is what Chrome loads. `npm test` runs the splitter tests.
+- `npm run build` writes `dist/`, which is what Chrome loads. `npm test` runs the tests.
 - The voice is an original mix of Kokoro's stock voices: adult woman, normal tone. Never clone or imitate a real person.
 - `npm run samples`: renders the voice options to `samples/` (not committed).
 - Extension code must all be bundled. Only the model's data files (weights and JSON config) may be downloaded at runtime, never code (Chrome Web Store rule).

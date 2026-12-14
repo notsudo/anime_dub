@@ -21,7 +21,7 @@ The first time you open it or have it read something, it downloads the voice mod
 
 ## Develop
 
-- `npm test` checks how text is split into parts.
+- `npm test` runs the tests.
 - `npm run samples` writes voice samples to `samples/`.
 - The voice mix and pitch are at the top of `src/voice.js`.
 

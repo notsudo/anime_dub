@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "panel.html"
+        ],
+        "createdAt": "2026-12-13T22:09:48.750Z",
+        "reason": "Claude decided: the two hidden images are animation layers (closed eyes, open mouth) that src/panel.css shows when she blinks, talks or is paused; seen in screenshots of each state"
+      }
+    ]
+  }
+}

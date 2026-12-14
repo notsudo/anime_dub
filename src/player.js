@@ -2,10 +2,14 @@ import { split } from './split.js';
 
 const AHEAD = 2; // chunks made in advance, so there's no gap between sentences
 const PREPARING = 'Getting the voice ready. Give me a moment.';
+const PATIENCE = 30 * 1000; // how long the voice may stay silent while it owes a part
 const IDLE_LIMIT = 5 * 60 * 1000; // then close, because the loaded voice takes a lot of memory
 
 const audio = new Audio();
-const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+let worker;
+let patience = PATIENCE;
+let restarts = 0; // since the last part arrived
+let stuckTimer;
 
 let run = 0;
 let chunks = [];
@@ -38,7 +42,42 @@ function publish() {
 
 const reading = () => `Reading part ${at + 1} of ${chunks.length}. Here we go.`;
 
+function startVoice() {
+  if (worker) {
+    worker.onmessage = null; // the new voice makes its missing parts again
+    worker.terminate();
+  }
+  worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  worker.onerror = (event) => fail(event.message);
+  worker.onmessage = hear;
+}
+
+// The voice can freeze without an error. If it's silent too long, start it again and carry on from the same part.
+function watch() {
+  clearTimeout(stuckTimer);
+  stuckTimer = setTimeout(() => {
+    if (clips.length === asked) return; // parts arrive in order, so it owes nothing
+    console.warn(`The voice was silent for ${patience / 1000} seconds. Starting it again.`);
+    startVoice();
+    if (restarts === 2) return fail('The voice froze three times in a row.', 'The voice keeps freezing. Press Play to try again.');
+    restarts++;
+    patience *= 2; // maybe it's only slow
+    preparing('The voice got stuck, so I’m starting it again.', '…');
+    asked = clips.length;
+    askAhead();
+  }, patience);
+}
+
+// The message while the current part isn't made yet.
+function preparing(next, nextBadge) {
+  pending = next;
+  if (clips[at] || badge === '!') return; // still reading a part made earlier, or showing an error
+  if (state !== 'idle') badge = nextBadge;
+  if (state !== 'paused') show(state, pending);
+}
+
 function askAhead() {
+  if (clips.length === asked) watch();
   while (asked < chunks.length && asked <= at + AHEAD) {
     worker.postMessage({ run, index: asked, text: chunks[asked] });
     asked++;
@@ -70,9 +109,11 @@ function reset(message) {
   show('idle', message);
 }
 
-function fail(message) {
-  console.error(message);
-  reset("I couldn't load or play the voice. Check your internet connection, then press Play to try again.");
+const FAILED = "I couldn't load or play the voice. Check your internet connection, then press Play to try again.";
+
+function fail(error, message = FAILED) {
+  console.error(error);
+  reset(message);
   badge = '!'; // visible even with no popup or pane open
   publish();
 }
@@ -81,6 +122,7 @@ function play(text) {
   source = text;
   chunks = split(text);
   if (!chunks.length) return show('idle', 'Paste some text first. I’m good, but I can’t read a blank page.');
+  [restarts, patience] = [0, PATIENCE];
   pending = PREPARING;
   badge = '…';
   show('playing', pending);
@@ -155,27 +197,22 @@ audio.onended = () => {
   if (clips[at]) playClip();
 };
 
-worker.onerror = (event) => fail(event.message);
-worker.onmessage = ({ data }) => {
+function hear({ data }) {
+  watch();
   if (data.type === 'progress') {
     const percent = Math.round((100 * data.loaded) / data.total);
     if (percent === lastPercent) return;
     lastPercent = percent;
-    if (state !== 'idle') badge = `${percent}%`;
-    pending = `Loading the voice: ${percent}% of ${Math.round(data.total / 1e6)} MB. You only download it once.`;
-    if (state !== 'paused') show(state, pending);
+    preparing(`Loading the voice: ${percent}% of ${Math.round(data.total / 1e6)} MB. You only download it once.`, `${percent}%`);
     return;
   }
-  if (data.type === 'ready') {
-    pending = PREPARING;
-    if (state !== 'idle') badge = '…';
-    if (state !== 'paused') show(state, state === 'idle' ? 'Ready when you are. Your text stays on this computer.' : pending);
-    return;
-  }
+  if (data.type === 'ready') return preparing(state === 'idle' ? 'Ready when you are. Your text stays on this computer.' : PREPARING, '…');
   if (data.run !== run) return;
   if (data.type === 'error') return fail(data.message);
+  restarts = 0;
   clips[data.index] = URL.createObjectURL(data.blob);
   if (data.index === at) playClip();
-};
+}
 
+startVoice();
 show('idle');
