@@ -26,7 +26,7 @@ WHAT YOU GET
 • An anime character who talks while she reads and rests when you pause.
 
 YOUR TEXT STAYS WITH YOU
-Your text never leaves your computer. No account, no ads, no tracking. anime_dub only uses the text you highlight or paste, and it can't read the pages you visit.
+Your text never leaves your computer. No account, no ads, no tracking. anime_dub only uses the text you give it, and it can't read the pages you visit.
 
 GOOD TO KNOW
 • The first time, it downloads the voice from Hugging Face. That's about 330 MB, or about 90 MB on computers without WebGPU. After that it works offline.
@@ -70,7 +70,7 @@ Adds "Read with anime_dub" to the right-click menu for highlighted text, and "Op
 **Why it needs `offscreen`**
 
 ```
-Makes and plays the speech in a hidden page, so reading continues after the popup closes. A service worker can't play sound or run the voice model in a worker. The page closes after 5 minutes without reading.
+Makes and plays the speech in a hidden page, so reading continues after the popup closes. A service worker can't play sound or run the voice model in a worker. The page closes 5 minutes after the reading ends.
 ```
 
 **Why it needs `sidePanel`**

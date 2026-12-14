@@ -8,8 +8,8 @@ anime_dub reads text aloud. It does that on your own computer. **Your text is ne
 
 | What | Why | Where it stays | How long |
 |---|---|---|---|
-| Text you highlight and choose to read with the right-click menu | To read it to you | In your computer's memory | Until about 5 minutes after she stops reading and you've closed the popup or side panel |
-| Text you type or paste | To read it to you, and so you don't lose it when the popup closes | In your computer's memory | Until you close Chrome |
+| Text you highlight and choose to read with the right-click menu | To read it to you | In your computer's memory | Until about 5 minutes after she finishes or you press Stop. If the popup or side panel is still open, until you close it |
+| Text you type or paste | To read it to you, and so you don't lose it when the popup closes | In your computer's memory | Until you close Chrome, at the latest |
 | Your reading speed | So you don't have to set it again | In Chrome, on your computer | Until you remove anime_dub |
 | The voice files | To make the voice without the internet | In Chrome, on your computer | Until an update replaces them, or you remove anime_dub |
 

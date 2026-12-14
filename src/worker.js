@@ -49,7 +49,8 @@ let model;
 let currentRun = 0;
 let queue = Promise.resolve();
 
-async function generate(tts, text, speed) {
+async function generate(tts, text, speed, run) {
+  if (run !== currentRun) return { clips: [] }; // stopped, so don't make the other pieces
   try {
     const { audio, sampling_rate } = await tts.generate(text, { speed });
     postMessage({ type: 'working' }); // a part made in many pieces is slow, not frozen
@@ -57,7 +58,7 @@ async function generate(tts, text, speed) {
   } catch (error) {
     const halves = halve(text);
     if (!(error instanceof TooLong) || halves.length < 2) throw error;
-    const [a, b] = [await generate(tts, halves[0], speed), await generate(tts, halves[1], speed)];
+    const [a, b] = [await generate(tts, halves[0], speed, run), await generate(tts, halves[1], speed, run)];
     return { clips: [...a.clips, ...b.clips], sampling_rate: a.sampling_rate };
   }
 }
@@ -67,9 +68,9 @@ async function speak({ run, index, text }) {
   try {
     model ??= load();
     const tts = await model;
-    if (run !== currentRun) return;
     const { speed, pause } = delivery(text);
-    const { clips, sampling_rate } = await generate(tts, text, speed);
+    const { clips, sampling_rate } = await generate(tts, text, speed, run);
+    if (run !== currentRun) return;
     const length = clips.reduce((sum, clip) => sum + clip.length, 0);
     const padded = new Float32Array(length + Math.round(sampling_rate * pause));
     let end = 0;
