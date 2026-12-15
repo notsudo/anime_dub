@@ -53,6 +53,15 @@ async function load() {
 }
 
 let model;
+
+// A failed load is forgotten, so the next Play tries again, even if she was stopped meanwhile.
+function loadOnce() {
+  const loading = load();
+  loading.catch(() => {
+    if (model === loading) model = undefined;
+  });
+  return loading;
+}
 let currentRun = 0;
 let queue = Promise.resolve();
 
@@ -60,7 +69,7 @@ async function generate(tts, text, speed, run) {
   if (run !== currentRun) return { clips: [] }; // stopped, so don't make the other pieces
   try {
     const { audio, sampling_rate } = await tts.generate(text, { speed });
-    if (run === currentRun) postMessage({ type: 'working' }); // a part made in many pieces is slow, not frozen
+    if (run === currentRun) postMessage({ type: 'working', run }); // a part made in many pieces is slow, not frozen
     return { clips: [audio], sampling_rate };
   } catch (error) {
     const halves = halve(text);
@@ -73,7 +82,7 @@ async function generate(tts, text, speed, run) {
 async function speak({ run, index, text }) {
   if (run !== currentRun) return;
   try {
-    model ??= load();
+    model ??= loadOnce();
     const tts = await model;
     const { speed, pause } = delivery(text);
     const { clips, sampling_rate } = await generate(tts, text, speed, run);
@@ -99,8 +108,5 @@ onmessage = ({ data }) => {
 };
 
 // Start loading as soon as the panel opens. If it fails, the next Play tries again.
-model = load();
-model.catch((error) => {
-  model = undefined;
-  postMessage({ type: 'error', run: currentRun, message: String(error?.message ?? error) });
-});
+model = loadOnce();
+model.catch((error) => postMessage({ type: 'error', run: currentRun, message: String(error?.message ?? error) }));

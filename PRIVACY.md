@@ -17,7 +17,7 @@ Mira can't read the pages you visit. When you choose **Read with Mira**, Chrome 
 
 ## What goes over the internet
 
-Right after you install it, Mira downloads the voice files from [Hugging Face](https://huggingface.co). It only does that again if an update needs a new voice, if the saved files are gone, or if Chrome starts or stops using your graphics card for it (each way needs its own voice files). Like any website, Hugging Face can see your IP address and basic details about your browser when that happens. Your text is not part of it. See [Hugging Face's privacy policy](https://huggingface.co/privacy).
+Right after you install it, Mira downloads the voice files from [Hugging Face](https://huggingface.co). It only does that again if an update needs a new voice, if the files weren't saved or are no longer there, or if Chrome starts or stops using your graphics card for it (each way needs its own voice files). Like any website, Hugging Face can see your IP address and basic details about your browser when that happens. Your text is not part of it. See [Hugging Face's privacy policy](https://huggingface.co/privacy).
 
 Mira is built so that it can't contact any other website.
 

@@ -208,7 +208,8 @@ audio.onended = () => {
 
 function hear({ data }) {
   if (data.type === 'ready') loaded = true;
-  watch();
+  if (data.run === undefined || data.run === run) watch(); // not for pieces of stopped text
+  if (data.type === 'working') return; // only a sign of life
   if (data.type === 'lost') return restartVoice(data.message);
   if (data.type === 'progress') {
     const percent = Math.round((100 * data.loaded) / data.total);

@@ -109,12 +109,15 @@ test('a part made in many pieces is not mistaken for a frozen voice', () => {
   command('read', { text });
   const before = voices.length;
   ready(voices.at(-1));
+  const { run } = voices.at(-1).asked.at(-1);
   for (let piece = 0; piece < 5; piece++) {
     mock.timers.tick(29_000);
-    voices.at(-1).onmessage({ data: { type: 'working' } });
+    voices.at(-1).onmessage({ data: { type: 'working', run } });
   }
   assert.equal(voices.length, before);
-  mock.timers.tick(30_000); // silent for too long after all
+  mock.timers.tick(15_000);
+  voices.at(-1).onmessage({ data: { type: 'working', run: run - 1 } }); // from stopped text, so no sign of life
+  mock.timers.tick(15_000); // silent for too long after all
   assert.equal(voices.length, before + 1);
   command('stop');
 });
