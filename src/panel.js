@@ -1,6 +1,7 @@
 // The popup and the side pane: a remote control for src/player.js, which makes and plays the sound.
 const $ = (id) => document.getElementById(id);
 const [text, toggle, toggleLabel, stop, speed, speedValue, status] = ['text', 'toggle', 'toggle-label', 'stop', 'speed', 'speed-value', 'status'].map($);
+const presets = document.querySelectorAll('.presets button');
 const send = (type, data) => chrome.runtime.sendMessage({ to: 'background', type, ...data }).catch(console.error);
 
 // What was typed here, kept apart from what she's reading. It's in memory only, and gone when Chrome closes.
@@ -29,12 +30,18 @@ chrome.runtime.onMessage.addListener((update) => {
   // Leave the box and the slider alone while they're being used here.
   if (state !== 'idle') text.value = update.text;
   else if (before !== 'idle') text.value = draft ?? update.text;
-  if (!before || document.activeElement !== speed) showSpeed(update.speed);
+  if (!before || !document.hasFocus() || document.activeElement !== speed) showSpeed(update.speed);
 });
 
 function showSpeed(value) {
   speed.value = value;
   speedValue.textContent = `${speed.valueAsNumber}x`;
+  for (const preset of presets) preset.ariaPressed = String(Number(preset.value) === speed.valueAsNumber);
+}
+
+function pickSpeed(value) {
+  showSpeed(value);
+  send('speed', { speed: speed.valueAsNumber });
 }
 
 text.oninput = () => {
@@ -46,10 +53,8 @@ toggle.onclick = (event) => {
   send({ playing: 'pause', paused: 'resume' }[state] ?? 'play', { text: text.value });
 };
 stop.onclick = () => send('stop');
-speed.oninput = () => {
-  showSpeed(speed.value);
-  send('speed', { speed: speed.valueAsNumber });
-};
+speed.oninput = () => pickSpeed(speed.value);
+for (const preset of presets) preset.onclick = () => pickSpeed(preset.value);
 
 if (location.search === '?popup') document.body.classList.add('popup');
 send('hello'); // opens the player if needed, which starts loading the voice

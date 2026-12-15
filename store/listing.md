@@ -21,7 +21,7 @@ HOW TO USE IT
 
 WHAT YOU GET
 • A natural grown-up voice that gets livelier with the text and pauses like a person would.
-• Speed from 0.5x to 3x. Change it while she's talking.
+• Speed from 0.5x to 3x, with 1x, 2x and 3x buttons. Change it while she's talking.
 • Pause, resume and stop whenever you like.
 • An anime character who talks while she reads and rests when you pause.
 
@@ -117,6 +117,6 @@ No account needed.
 ## Before you press Submit
 
 1. The repository must be public. Until then the source link, the privacy policy and the support page show an error to everyone else, and Google rejects a privacy link that doesn't open.
-2. The version needs a tag on GitHub (`git tag v0.5.2 && git push origin v0.5.2`), because the license notes point to it.
+2. The version needs a tag on GitHub (`git tag v0.5.3 && git push origin v0.5.3`), because the license notes point to it.
 3. Google asks for a developer account (a one-time fee), a checked contact email and 2-step login. You can't change the account's email later, so Google suggests a separate one.
 4. Google asks if you're a "trader" under EU law. Answer that yourself: it's about whether you publish this as a business.
