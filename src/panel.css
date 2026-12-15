@@ -159,6 +159,7 @@ svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; strok
 
 @media (forced-colors: active) {
   #status { background: Canvas; -webkit-text-stroke: 0; }
+  .presets button[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
 }
 
 @media (prefers-reduced-motion: reduce) {
