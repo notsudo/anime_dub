@@ -4,6 +4,8 @@ The code for Mira, a Chrome extension. The repository keeps its old name, anime_
 
 A Chrome extension that reads text aloud in a warm, lively anime-style voice. Highlight text on a page, right-click and choose **Read with Mira**, or click the toolbar icon, paste text and press Play. She keeps reading after the popup closes, and you can change the speed while she's talking. If you'd rather keep the controls open, right-click the icon and choose **Open side panel**. Free, and it runs on your own computer.
 
+![Mira's popup reading a short story out loud, with Play, Stop and speed buttons](store/screenshot-1.png)
+
 ## Install
 
 Needs Node 24 and Chrome 123 or newer.
