@@ -70,7 +70,7 @@ Adds "Read with Mira" to the right-click menu for highlighted text, and "Open si
 **Why it needs `offscreen`**
 
 ```
-Makes and plays the speech in a hidden page, so reading continues after the popup closes. A service worker can't play sound or run the voice model in a worker. The page closes 5 minutes after the reading ends.
+Makes and plays the speech in a hidden page, so reading continues after the popup closes. A service worker can't play sound or run the voice model in a worker. The page closes 30 minutes after the reading ends.
 ```
 
 **Why it needs `sidePanel`**
@@ -117,6 +117,6 @@ No account needed.
 ## Before you press Submit
 
 1. The repository must be public. Until then the source link, the privacy policy and the support page show an error to everyone else, and Google rejects a privacy link that doesn't open.
-2. The version needs a tag on GitHub (`git tag v0.5.1 && git push origin v0.5.1`), because the license notes point to it.
+2. The version needs a tag on GitHub (`git tag v0.5.2 && git push origin v0.5.2`), because the license notes point to it.
 3. Google asks for a developer account (a one-time fee), a checked contact email and 2-step login. You can't change the account's email later, so Google suggests a separate one.
 4. Google asks if you're a "trader" under EU law. Answer that yourself: it's about whether you publish this as a business.

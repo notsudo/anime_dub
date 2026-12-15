@@ -31,7 +31,7 @@ Right after you install it, it downloads the voice model from Hugging Face, once
 ## Built on
 
 - [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) and [kokoro-js](https://github.com/hexgrad/kokoro), Apache-2.0
-- [phonemizer](https://github.com/xenova/phonemizer.js), which includes [espeak-ng](https://github.com/espeak-ng/espeak-ng), GPL-3.0
+- [phonemizer](https://github.com/xenova/phonemizer.js), Apache-2.0, which includes [espeak-ng](https://github.com/espeak-ng/espeak-ng), GPL-3.0-or-later
 
 The character is an original design, made with Google Antigravity's image generator.
 

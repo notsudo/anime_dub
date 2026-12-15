@@ -44,6 +44,12 @@ const answer = (voice, index) => voice.onmessage({ data: { type: 'audio', run: v
 const ready = (voice) => voice.onmessage({ data: { type: 'ready' } });
 const text = Array.from({ length: 6 }, (_, i) => `This is sentence number ${i} and it is long enough.`).join(' ');
 
+test('a failed download right after install says so, without a warning badge', () => {
+  voices[0].onmessage({ data: { type: 'error', run: 0, message: 'offline' } });
+  assert.equal(view.badge, '');
+  assert.match(view.message, /couldn't load/);
+});
+
 test('a frozen voice is started again at the part it owed, and gives up after three freezes', () => {
   command('read', { text });
   mock.timers.tick(59_000); // loading may take longer than making a part

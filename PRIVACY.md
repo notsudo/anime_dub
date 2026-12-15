@@ -8,7 +8,7 @@ Mira reads text aloud. It does that on your own computer. **Your text is never s
 
 | What | Why | Where it stays | How long |
 |---|---|---|---|
-| Text you highlight and choose to read with the right-click menu | To read it to you | In your computer's memory | Until about 5 minutes after she finishes or you press Stop. If the popup or side panel is still open, until you close it |
+| Text you highlight and choose to read with the right-click menu | To read it to you | In your computer's memory | Until about 30 minutes after she finishes or you press Stop. If the popup or side panel is still open, until you close it |
 | Text you type or paste | To read it to you, and so you don't lose it when the popup closes | In your computer's memory | Until you close Chrome, at the latest |
 | Your reading speed | So you don't have to set it again | In Chrome, on your computer | Until you remove Mira |
 | The voice files | To make the voice without the internet | In Chrome, on your computer | Until an update replaces them, or you remove Mira |
@@ -17,7 +17,7 @@ Mira can't read the pages you visit. When you choose **Read with Mira**, Chrome 
 
 ## What goes over the internet
 
-Right after you install it, Mira downloads the voice files from [Hugging Face](https://huggingface.co). It only does that again if an update needs a new voice, or if the saved files are gone. Like any website, Hugging Face can see your IP address and basic details about your browser when that happens. Your text is not part of it. See [Hugging Face's privacy policy](https://huggingface.co/privacy).
+Right after you install it, Mira downloads the voice files from [Hugging Face](https://huggingface.co). It only does that again if an update needs a new voice, if the saved files are gone, or if Chrome starts or stops using your graphics card for it (each way needs its own voice files). Like any website, Hugging Face can see your IP address and basic details about your browser when that happens. Your text is not part of it. See [Hugging Face's privacy policy](https://huggingface.co/privacy).
 
 Mira is built so that it can't contact any other website.
 

@@ -52,5 +52,5 @@ async function deliver(message) {
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  chrome.action.setBadgeText({ text: '!' });
+  if (message.type !== 'hello') chrome.action.setBadgeText({ text: '!' }); // nobody asked for anything yet
 }

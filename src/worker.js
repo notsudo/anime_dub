@@ -39,7 +39,8 @@ async function load() {
     // Not fp16: it's half the download, but on WebGPU it comes out garbled or silent.
     ...(gpu ? { device: 'webgpu', dtype: 'fp32' } : { device: 'wasm', dtype: 'q8' }),
     progress_callback: ({ status, file, loaded, total }) => {
-      if (downloading && status === 'progress' && file.endsWith('.onnx')) postMessage({ type: 'progress', loaded, total });
+      // Reading the saved files still counts as a sign of life for the watchdog in src/player.js.
+      if (status === 'progress' && file.endsWith('.onnx')) postMessage(downloading ? { type: 'progress', loaded, total } : { type: 'working' });
     },
   });
   // macOS stops graphics work that slows down the rest of the Mac. Parts in the making would then never finish.
@@ -59,7 +60,7 @@ async function generate(tts, text, speed, run) {
   if (run !== currentRun) return { clips: [] }; // stopped, so don't make the other pieces
   try {
     const { audio, sampling_rate } = await tts.generate(text, { speed });
-    postMessage({ type: 'working' }); // a part made in many pieces is slow, not frozen
+    if (run === currentRun) postMessage({ type: 'working' }); // a part made in many pieces is slow, not frozen
     return { clips: [audio], sampling_rate };
   } catch (error) {
     const halves = halve(text);
@@ -86,6 +87,7 @@ async function speak({ run, index, text }) {
     }
     postMessage({ type: 'audio', run, index, blob: new RawAudio(padded, sampling_rate).toBlob() });
   } catch (error) {
+    if (run !== currentRun) return; // stopped, so the voice may be fine: keep it loaded
     model = undefined; // let the next Play try again
     postMessage({ type: 'error', run, message: String(error?.message ?? error) });
   }

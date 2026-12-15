@@ -219,6 +219,7 @@ function hear({ data }) {
   }
   if (data.type === 'ready') return preparing(state === 'idle' ? 'Ready when you are.\nYour text stays on this computer.' : PREPARING, '…');
   if (data.run !== run) return;
+  if (data.type === 'error' && state === 'idle') return show('idle', FAILED); // nobody asked yet (the download after install), so no alarming badge
   if (data.type === 'error') return fail(data.message);
   restarts = 0;
   clips[data.index] = URL.createObjectURL(data.blob);
