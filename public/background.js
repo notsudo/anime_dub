@@ -1,10 +1,12 @@
 // The toolbar icon opens the popup. Older versions opened the pane instead, and Chrome remembers that.
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false });
 
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   await chrome.contextMenus.removeAll();
-  chrome.contextMenus.create({ id: 'read', title: 'Read with anime_dub', contexts: ['selection'] });
+  chrome.contextMenus.create({ id: 'read', title: 'Read with Mira', contexts: ['selection'] });
   chrome.contextMenus.create({ id: 'pane', title: 'Open side panel', contexts: ['action'] });
+  // Download the voice now, so it's ready the first time she's asked to read.
+  if (reason === 'install') tellPlayer({ type: 'hello' });
 });
 
 chrome.contextMenus.onClicked.addListener(({ menuItemId, selectionText }, { windowId }) => {
@@ -16,7 +18,7 @@ chrome.runtime.onMessage.addListener((message) => {
   if (message.to === 'background') tellPlayer(message);
   if (message.to === 'view') {
     chrome.action.setBadgeText({ text: message.badge });
-    chrome.action.setTitle({ title: `anime_dub: ${message.message}` });
+    chrome.action.setTitle({ title: `Mira: ${message.message}` });
   }
 });
 

@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "anime_dub: text to speech",
-  "short_name": "anime_dub",
-  "version": "0.5.1",
+  "name": "Mira: text to speech",
+  "short_name": "Mira",
+  "version": "0.5.2",
   "homepage_url": "https://github.com/notsudo/anime_dub",
   "description": "Reads text aloud in a warm, lively anime-style voice. Free, and it runs on your own computer.",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "minimum_chrome_version": "123",
   "permissions": ["sidePanel", "contextMenus", "offscreen", "storage"],
-  "action": { "default_title": "anime_dub", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }, "default_popup": "panel.html?popup" },
+  "action": { "default_title": "Mira", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }, "default_popup": "panel.html?popup" },
   "side_panel": { "default_path": "panel.html" },
   "background": { "service_worker": "background.js" },
   "content_security_policy": {

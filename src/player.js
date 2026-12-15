@@ -3,7 +3,7 @@ import { split } from './split.js';
 const AHEAD = 6; // chunks made in advance, enough to keep talking while a lost voice starts again
 const PREPARING = 'Getting the voice ready. Give me a moment.';
 const PATIENCE = 30 * 1000; // how long the voice may stay silent while it owes a part
-const IDLE_LIMIT = 5 * 60 * 1000; // then close, because the loaded voice takes a lot of memory
+const IDLE_LIMIT = 30 * 60 * 1000; // then close, because the loaded voice takes about 330 MB
 
 const audio = new Audio();
 let worker;

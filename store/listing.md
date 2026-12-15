@@ -4,17 +4,17 @@ Copy each part into the same field in the [Developer Dashboard](https://chrome.g
 
 ## Package
 
-Upload `anime_dub.zip` (`npm run package` makes it).
+Upload `mira.zip` (`npm run package` makes it).
 
 ## Store listing tab
 
 **Description**
 
 ```
-anime_dub reads text aloud in a warm, lively anime-style voice. It's free, and the voice runs on your own computer.
+Mira reads text aloud in a warm, lively anime-style voice. It's free, and the voice runs on your own computer.
 
 HOW TO USE IT
-• Highlight text on a page, right-click and choose "Read with anime_dub".
+• Highlight text on a page, right-click and choose "Read with Mira".
 • Or click the toolbar icon, paste your text and press Play.
 • She keeps reading after the popup closes, so you can get back to what you were doing.
 • Want the controls to stay open? Right-click the icon and choose "Open side panel".
@@ -26,15 +26,15 @@ WHAT YOU GET
 • An anime character who talks while she reads and rests when you pause.
 
 YOUR TEXT STAYS WITH YOU
-Your text never leaves your computer. No account, no ads, no tracking. anime_dub only uses the text you give it, and it can't read the pages you visit.
+Your text never leaves your computer. No account, no ads, no tracking. Mira only uses the text you give it, and it can't read the pages you visit.
 
 GOOD TO KNOW
-• The first time, it downloads the voice from Hugging Face. That's about 330 MB, or about 90 MB on computers without WebGPU. After that it works offline.
+• Right after you install it, it downloads the voice from Hugging Face, once. That's about 330 MB, or about 90 MB on computers without WebGPU. After that it works offline.
 • It reads English.
 • It works best on a computer with a decent graphics card. Without one it still works, with short gaps at high speeds.
 • The voice is computer-made. It doesn't copy a real person.
 
-anime_dub is open source (GPL-3.0): https://github.com/notsudo/anime_dub
+Mira is open source (GPL-3.0): https://github.com/notsudo/anime_dub
 ```
 
 **Category:** Accessibility
@@ -64,7 +64,7 @@ Reads text aloud. The user highlights text on a page or pastes it, and the exten
 **Why it needs `contextMenus`**
 
 ```
-Adds "Read with anime_dub" to the right-click menu for highlighted text, and "Open side panel" to the right-click menu of the toolbar icon. Chrome passes the highlighted text to the extension only when the user clicks the menu item.
+Adds "Read with Mira" to the right-click menu for highlighted text, and "Open side panel" to the right-click menu of the toolbar icon. Chrome passes the highlighted text to the extension only when the user clicks the menu item.
 ```
 
 **Why it needs `offscreen`**
@@ -109,8 +109,8 @@ Free, public, all regions.
 
 ```
 No account needed.
-1. Highlight a paragraph of English text on any page, right-click and choose "Read with anime_dub".
-2. The first time, it downloads the voice (about 330 MB, or 90 MB without WebGPU). The toolbar badge shows the progress.
+1. Highlight a paragraph of English text on any page, right-click and choose "Read with Mira".
+2. Right after install, it downloads the voice (about 330 MB, or 90 MB without WebGPU). Open the popup to see the progress.
 3. She starts reading. Click the toolbar icon to pause, stop or change the speed.
 ```
 

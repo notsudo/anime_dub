@@ -18,22 +18,28 @@ env.remotePathTemplate = `{model}/resolve/${VERSION}/`;
 
 // Every version is a separate 326 MB download, so don't keep old ones. First make sure this one was
 // saved: on a full disk it can load without being saved.
+const savedUrls = async () => (await (await caches.open('transformers-cache')).keys()).map(({ url }) => url);
+const isSaved = (urls, file) => urls.some((url) => url.endsWith(`${VERSION}/${file}`));
+
 async function dropOldVersions(file) {
+  const urls = await savedUrls();
+  if (!isSaved(urls, file)) return;
   const cache = await caches.open('transformers-cache');
-  const urls = (await cache.keys()).map(({ url }) => url);
-  if (!urls.some((url) => url.endsWith(`${VERSION}/${file}`))) return;
   for (const url of urls) if (!url.includes(VERSION)) await cache.delete(url);
 }
 
 const loadTable = async (url) => new Float32Array(await (await fetch(here(url))).arrayBuffer());
 
 async function load() {
-  const [heart, kore, gpu] = await Promise.all([loadTable(heartUrl), loadTable(koreUrl), navigator.gpu?.requestAdapter()]);
+  const [heart, kore, gpu, urls] = await Promise.all([loadTable(heartUrl), loadTable(koreUrl), navigator.gpu?.requestAdapter(), savedUrls().catch(() => [])]);
+  const weights = gpu ? 'onnx/model.onnx' : 'onnx/model_quantized.onnx';
+  // Already saved, it only takes a few seconds to load, and a "326 MB" message would look like a new download.
+  const downloading = !isSaved(urls, weights);
   const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
     // Not fp16: it's half the download, but on WebGPU it comes out garbled or silent.
     ...(gpu ? { device: 'webgpu', dtype: 'fp32' } : { device: 'wasm', dtype: 'q8' }),
     progress_callback: ({ status, file, loaded, total }) => {
-      if (status === 'progress' && file.endsWith('.onnx')) postMessage({ type: 'progress', loaded, total });
+      if (downloading && status === 'progress' && file.endsWith('.onnx')) postMessage({ type: 'progress', loaded, total });
     },
   });
   // macOS stops graphics work that slows down the rest of the Mac. Parts in the making would then never finish.
@@ -41,7 +47,7 @@ async function load() {
   setVoice(tts, blend([[heart, 1 - KORE], [kore, KORE]]), SEMITONES);
   await tts.generate('Hi.'); // the first run is slow, so get it over with before Play
   postMessage({ type: 'ready' });
-  dropOldVersions(gpu ? 'onnx/model.onnx' : 'onnx/model_quantized.onnx').catch(console.error);
+  dropOldVersions(weights).catch(console.error);
   return tts;
 }
 

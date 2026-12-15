@@ -1,6 +1,8 @@
-# anime_dub
+# Mira
 
-A Chrome extension that reads text aloud in a warm, lively anime-style voice. Highlight text on a page, right-click and choose **Read with anime_dub**, or click the toolbar icon, paste text and press Play. She keeps reading after the popup closes, and you can change the speed while she's talking. If you'd rather keep the controls open, right-click the icon and choose **Open side panel**. Free, and it runs on your own computer.
+The code for Mira, a Chrome extension. The repository keeps its old name, anime_dub.
+
+A Chrome extension that reads text aloud in a warm, lively anime-style voice. Highlight text on a page, right-click and choose **Read with Mira**, or click the toolbar icon, paste text and press Play. She keeps reading after the popup closes, and you can change the speed while she's talking. If you'd rather keep the controls open, right-click the icon and choose **Open side panel**. Free, and it runs on your own computer.
 
 ## Install
 
@@ -13,11 +15,11 @@ npm run build
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and choose the `dist` folder.
-3. Click the anime_dub icon in the toolbar, or highlight some text and right-click it.
+3. Click the Mira icon in the toolbar, or highlight some text and right-click it.
 
-After a new build, click the reload arrow on anime_dub in `chrome://extensions`, or the right-click menu may be missing.
+After a new build, click the reload arrow on Mira in `chrome://extensions`, or the right-click menu may be missing.
 
-The first time you open it or have it read something, it downloads the voice model from Hugging Face, once: about 330 MB, or about 90 MB on computers without WebGPU. After that it works offline. Your text never leaves your computer: the extension is only able to contact Hugging Face, where the voice comes from. See [PRIVACY.md](PRIVACY.md).
+Right after you install it, it downloads the voice model from Hugging Face, once: about 330 MB, or about 90 MB on computers without WebGPU. After that it works offline. Your text never leaves your computer: the extension is only able to contact Hugging Face, where the voice comes from. See [PRIVACY.md](PRIVACY.md).
 
 ## Develop
 
